@@ -1,0 +1,23 @@
+/* KancaGem - font pixel, aksen retro halus & transisi tema */
+:root {
+  --bg: 248 250 252; --surface: 255 255 255; --sub: 243 246 250;
+  --line: 214 221 232; --ink: 30 41 59; --muted: 100 116 139; --mint: 183 235 212;
+  --soft: linear-gradient(135deg, #FFFFFF 0%, #EEF2FF 60%, #E0F2FE 100%);
+}
+.dark {
+  --bg: 14 19 31; --surface: 23 30 46; --sub: 31 40 59;
+  --line: 52 64 88; --ink: 233 238 247; --muted: 148 163 184; --mint: 20 61 48;
+  --soft: linear-gradient(135deg, #1A2236 0%, #1E2747 60%, #16304A 100%);
+}
+body { background: rgb(var(--bg)); color: rgb(var(--ink)); transition: background .25s, color .25s; }
+.font-pixel { font-family: 'Silkscreen', monospace; letter-spacing: .04em; }
+.pxl-card { background: rgb(var(--surface)); border: 2px solid rgb(var(--line)); border-radius: 12px;
+  box-shadow: 0 3px 0 rgb(var(--line)); transition: background .25s, border-color .25s, transform .15s; }
+.grad-soft { background: var(--soft); }
+.ph { background: repeating-linear-gradient(135deg, transparent 0 14px, rgb(var(--line) / .55) 14px 16px), rgb(var(--sub));
+  border: 1px dashed rgb(var(--line)); display: grid; place-items: center; }
+.ph-label { font-family: 'Silkscreen', monospace; font-size: 10px; color: rgb(var(--muted)); }
+.btn-pixel { box-shadow: 0 2px 0 rgb(0 0 0 / .18); transition: transform .1s, box-shadow .1s; }
+.btn-pixel:active { transform: translateY(2px); box-shadow: none; }
+.chip-on { background: #F7B314; border-color: #F7B314; color: #1E293B; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
