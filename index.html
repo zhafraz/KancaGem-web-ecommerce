@@ -2,28 +2,31 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0A0F1F" />
+  <link rel="icon" type="image/svg+xml" href="assets/logo/favicon.svg" />
   <title>KancaGem - Top Up Game Instan</title>
   <meta name="description" content="Top up Mobile Legends, Free Fire, Genshin Impact, Valorant dan game lain. Masuk otomatis, bayar QRIS." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&family=Space+Mono:wght@400;700&family=Space+Grotesk:wght@400;500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="js/tailwind-config.js"></script>
   <link rel="stylesheet" href="css/custom.css" />
 </head>
-<body class="font-sans antialiased">
+<body class="font-sans">
   <div id="site-header"></div>
 
-  <main class="mx-auto max-w-[1180px] px-4 py-8">
+  <main class="mx-auto max-w-[1320px] px-5 py-10 sm:px-10">
     <!-- Hero -->
     <section class="grid grid-cols-1 gap-5 lg:grid-cols-[1.1fr_1fr]">
-      <div class="pxl-card grad-soft p-5 sm:p-6">
-        <div class="flex items-center justify-between border-b border-line pb-3">
-          <span class="flex items-center gap-2 font-pixel text-lg font-bold"><span class="h-3 w-3 bg-kanca-yellow"></span>KANCAGEM</span>
-          <span class="flex gap-1.5"><i data-dot class="h-2.5 w-2.5 rounded-full bg-line"></i><i data-dot class="h-2.5 w-2.5 rounded-full bg-line"></i><i data-dot class="h-2.5 w-2.5 rounded-full bg-line"></i></span>
+      <div class="pxl-card hero-card grad-soft p-5 sm:p-6">
+        <div class="scan relative -mx-5 -mt-5 border-b-2 border-line px-4 py-5 text-center sm:-mx-6 sm:-mt-6" style="background:linear-gradient(180deg,rgb(var(--mint)),rgb(var(--surface)))">
+          <svg class="kg-bob absolute left-5 top-5 hidden h-6 w-6 sm:block"  viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="#FFC933" d="M2 0h4v1H2zM1 1h6v6H1zM2 7h4v1H2z"/><path fill="#E09B00" d="M3 2h2v4H3z"/></svg><svg class="kg-bob absolute right-6 bottom-5 hidden h-6 w-6 sm:block" style="animation-delay:.4s" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="#FFC933" d="M2 0h4v1H2zM1 1h6v6H1zM2 7h4v1H2z"/><path fill="#E09B00" d="M3 2h2v4H3z"/></svg><span class="absolute -right-2 top-2 hidden rotate-6 bg-[#FF5F5F] px-2 py-1 font-ps text-[8px] text-[#1B1030] shadow-[2px_2px_0_rgb(0_0_0/.5)] sm:block">HEMAT 8%!</span>
+          <p class="hero-title font-ps text-3xl sm:text-5xl">KANCAGEM</p>
+          <p class="mt-3 font-ps text-[10px] tracking-[.25em] text-kanca-teal"><span data-ico="star" class="inline-block align-[-2px] text-[#FFC933]"></span> TOP UP GAME <span data-ico="star" class="inline-block align-[-2px] text-[#FFC933]"></span></p>
         </div>
-        <div id="hero-slide" class="mt-4 flex min-h-[200px] items-center gap-4 rounded-lg border border-line bg-surface/70 p-5"></div>
+        <div id="hero-slide" class="crt relative mt-4 flex min-h-[220px] items-center gap-4 rounded-xl border-4 border-kanca-teal bg-sub p-5 pb-10"></div>
         <div class="mt-4 flex items-center justify-between">
           <span class="font-pixel text-[10px] text-muted">PRESS START</span>
           <div class="flex gap-2">
@@ -34,95 +37,99 @@
         </div>
       </div>
 
-      <div class="pxl-card flex flex-col p-5 sm:p-6">
-        <p class="font-pixel text-[10px] text-muted">INSTANT TOP UP SYSTEM</p>
-        <h1 class="mt-3 text-2xl font-extrabold leading-tight sm:text-[28px]">Top up game di KancaGem: <span class="text-kanca-blue">masuk otomatis</span>, bayar QRIS.</h1>
-        <p class="mt-6 font-pixel text-[10px] text-muted">CARI CEPAT</p>
-        <label class="mt-2 flex h-11 items-center gap-2 rounded-lg border-2 border-line bg-sub px-3 text-muted">
-          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <input data-search type="search" placeholder="Cari game, voucher, pulsa..." class="w-full bg-transparent text-sm text-ink outline-none placeholder:text-muted" />
+      <div class="flex flex-col justify-center p-2 sm:p-6">
+        <h1 class="text-2xl font-medium leading-snug sm:text-[34px]"><span class="text-kanca-teal">Top up game di KancaGem:</span> masuk otomatis, bayar QRIS.</h1>
+        <label class="mt-6 flex h-12 items-center gap-2 rounded border-2 border-kanca-teal bg-sub px-3 text-muted">
+          <span class="font-pixel text-kanca-teal" aria-hidden="true">&gt;</span>
+          <input data-search type="search" placeholder="Cari game, voucher, pulsa" class="w-full bg-transparent text-sm text-ink outline-none placeholder:text-muted" />
         </label>
-        <div class="mt-6 grid grid-cols-3 gap-2 border-t border-line pt-5 sm:gap-3">
-          <div class="rounded-lg border-2 border-line bg-sub p-3 text-center"><p class="font-pixel text-[9px] text-muted">GAME</p><p class="mt-1 text-sm font-extrabold sm:text-base">399 Judul</p></div>
-          <div class="rounded-lg border-2 border-line bg-sub p-3 text-center"><p class="font-pixel text-[9px] text-muted">MULAI</p><p class="mt-1 text-sm font-extrabold sm:text-base">Rp 300</p></div>
-          <div class="rounded-lg border-2 border-line bg-sub p-3 text-center"><p class="font-pixel text-[9px] text-muted">KIRIM</p><p class="mt-1 text-xs font-extrabold text-kanca-green sm:text-sm">Otomatis 24 Jam</p></div>
+        <div class="mt-4 grid grid-cols-3 gap-3">
+          <div class="stat-box p-3 text-left"><p class="stat-lbl font-ps text-[9px]">GAME</p><p class="mt-1 text-sm font-extrabold sm:text-base">400 Judul</p></div>
+          <div class="stat-box p-3 text-left"><p class="stat-lbl font-ps text-[9px]">MULAI</p><p class="mt-1 text-sm font-extrabold sm:text-base font-mono">Rp 300</p></div>
+          <div class="stat-box p-3 text-left"><p class="stat-lbl font-ps text-[9px]">KIRIM</p><p class="mt-1 text-xs font-extrabold text-kanca-green sm:text-sm">Otomatis 24 jam</p></div>
         </div>
       </div>
     </section>
 
     <!-- Kategori -->
     <div id="katalog" class="mt-10 scroll-mt-20">
-      <div id="chips" class="no-scrollbar flex gap-2 overflow-x-auto pb-1"></div>
+      <div id="chips" class="mt-6 flex flex-wrap justify-center gap-2.5"></div>
       <div id="catalog" class="mt-8"></div>
     </div>
 
     <!-- Hi-score & Promo -->
-    <section class="mt-12 grid grid-cols-1 gap-5 lg:grid-cols-[1.4fr_1fr]">
-      <div class="pxl-card p-5 sm:p-6">
-        <div class="flex items-center gap-2 border-b border-line pb-3">
-          <span class="rounded border border-line bg-sub px-2 py-0.5 font-pixel text-[9px] text-muted">HI-SCORE</span>
-          <h2 class="text-[13px] font-semibold">Pembelian terakhir</h2>
+    <section class="mt-16 grid grid-cols-1 gap-8 lg:grid-cols-[1.4fr_1fr]">
+      <div>
+        <div class="sec-head"><span class="sec-title"><span data-ico="trophy"></span>HI-SCORE</span><span class="sec-sub">Pembelian terakhir</span><i class="sec-line"></i></div>
+        <div class="pix-card mt-5 p-5 sm:p-6">
+          <ul id="recent-list"></ul>
+          <p class="mt-4 text-[13px] text-muted">Transaksi sukses terbaru. Tanpa nama dan ID pembeli.</p>
         </div>
-        <div class="mt-3 grid grid-cols-[28px_1fr_auto] gap-3 font-pixel text-[9px] text-muted"><span>No</span><span>Item &amp; Game</span><span>Kapan</span></div>
-        <ul id="recent-list" class="mt-1"></ul>
-        <p class="mt-3 text-[11px] text-muted">Transaksi sukses terbaru. Tanpa nama dan ID pembeli demi privasi.</p>
       </div>
-
-      <div class="pxl-card flex flex-col p-5 sm:p-6">
-        <div class="flex items-center gap-2 border-b border-line pb-3">
-          <span class="rounded border border-kanca-yellow bg-kanca-yellow/15 px-2 py-0.5 font-pixel text-[9px] text-kanca-orange">POWER-UP</span>
-          <h2 class="text-[13px] font-semibold">Promo</h2>
-        </div>
-        <div class="mt-4 flex gap-3 rounded-lg border border-kanca-yellow/60 bg-kanca-yellow/10 p-4">
-          <span class="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-kanca-yellow font-pixel text-lg font-bold text-[#1E293B]">?</span>
-          <div><p class="text-[13px] font-bold">Punya kode promo?</p><p class="mt-1 text-[13px] text-muted">Masukkan di langkah pembayaran — potongannya langsung terlihat sebelum bayar.</p></div>
-        </div>
-        <div class="mt-auto flex items-center justify-between border-t border-line pt-3 text-xs">
-          <span class="text-muted">Hemat lebih banyak setiap checkout</span>
-          <span class="font-pixel text-[10px] text-kanca-orange">AKTIF 24/7</span>
+      <div>
+        <div class="sec-head"><span class="sec-title"><span data-ico="zap"></span>POWER-UP</span><span class="sec-sub">Promo</span><i class="sec-line"></i></div>
+        <div class="pix-card mt-5 p-5 sm:p-6">
+          <div class="flex gap-4">
+            <span class="q-block">?</span>
+            <div><p class="text-[16px] font-bold">Punya kode promo?</p><p class="mt-1 text-[14px] text-muted">Masukkan di langkah pembayaran — potongannya langsung terlihat sebelum bayar.</p></div>
+          </div>
+          <div class="mt-6 flex items-center justify-between border-t-2 border-dashed border-line pt-4 text-[13px]">
+            <span class="text-muted">Hemat lebih banyak setiap checkout</span>
+            <span class="font-ps text-[9px] text-kanca-ember">AKTIF 24/7</span>
+          </div>
+          <a href="promo.html" class="mt-4 inline-block text-[14px] font-bold text-kanca-teal hover:underline">Lihat semua promo ▸</a>
         </div>
       </div>
     </section>
 
     <!-- Cara beli & Jaminan -->
-    <section class="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-2">
-      <div class="pxl-card p-5 sm:p-6">
-        <div class="flex items-center gap-2 border-b border-line pb-3">
-          <span class="rounded border border-line bg-sub px-2 py-0.5 font-pixel text-[9px] text-muted">HOW TO PLAY</span>
-          <h2 class="text-[13px] font-semibold">Cara beli</h2>
-        </div>
-        <ol class="mt-4 space-y-3">
-          <li class="flex items-center gap-3 rounded-lg border border-line bg-sub p-3"><span class="grid h-8 w-8 shrink-0 place-items-center rounded-md border-2 border-line bg-surface font-pixel text-xs">1</span><span><b class="block text-[13px]">Masukkan ID game</b><span class="text-[13px] text-muted">Nama akun dicek otomatis untuk judul yang mendukung.</span></span></li>
-          <li class="flex items-center gap-3 rounded-lg border border-line bg-sub p-3"><span class="grid h-8 w-8 shrink-0 place-items-center rounded-md border-2 border-line bg-surface font-pixel text-xs">2</span><span><b class="block text-[13px]">Pilih nominal</b><span class="text-[13px] text-muted">Harga yang tertulis itulah harga barangnya.</span></span></li>
-          <li class="flex items-center gap-3 rounded-lg border border-line bg-sub p-3"><span class="grid h-8 w-8 shrink-0 place-items-center rounded-md border-2 border-line bg-surface font-pixel text-xs">3</span><span><b class="block text-[13px]">Bayar QRIS</b><span class="text-[13px] text-muted">Dari e-wallet atau m-banking apa saja. Item masuk otomatis.</span></span></li>
+    <section class="mt-16 grid grid-cols-1 gap-8 lg:grid-cols-2">
+      <div>
+        <div class="sec-head"><span class="sec-title"><span data-ico="play"></span>HOW TO PLAY</span><span class="sec-sub">Cara beli</span><i class="sec-line"></i></div>
+        <ol class="mt-5 space-y-4">
+          <li class="pix-card flex items-center gap-4 p-4"><span class="step-no">1</span><span><b class="block text-[17px]">Masukkan ID game</b><span class="text-[14px] text-muted">Nama akun dicek otomatis untuk judul yang mendukung.</span></span></li>
+          <li class="pix-card flex items-center gap-4 p-4"><span class="step-no">2</span><span><b class="block text-[17px]">Pilih nominal</b><span class="text-[14px] text-muted">Harga yang tertulis itulah harga barangnya.</span></span></li>
+          <li class="pix-card flex items-center gap-4 p-4"><span class="step-no">3</span><span><b class="block text-[17px]">Bayar QRIS</b><span class="text-[14px] text-muted">Dari e-wallet atau m-banking apa saja. Item masuk otomatis.</span></span></li>
         </ol>
       </div>
-
-      <div class="pxl-card p-5 sm:p-6">
-        <div class="flex items-center gap-2 border-b border-line pb-3">
-          <span class="rounded border border-kanca-green/50 bg-kanca-green/10 px-2 py-0.5 font-pixel text-[9px] text-kanca-green">SAVE POINT</span>
-          <h2 class="text-[13px] font-semibold">Jaminan toko</h2>
+      <div>
+        <div class="sec-head"><span class="sec-title"><span data-ico="shield"></span>SAVE POINT</span><span class="sec-sub">Jaminan toko</span><i class="sec-line"></i></div>
+        <div class="mt-5 grid grid-cols-3 gap-3 text-center">
+          <div class="pix-card tile p-4"><svg class="mx-auto h-9 w-9" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="#34D399" d="M4 0h3v1H4zM3 1h3v1H3zM2 2h3v1H2zM1 3h6v1H1zM4 4h2v1H4zM3 5h2v1H3zM2 6h2v1H2zM2 7h1v1H2z"/></svg><b class="mt-3 block text-[14px]">Otomatis 24 jam</b><span class="text-[12px] text-muted">Tanpa menunggu admin</span></div>
+          <div class="pix-card tile p-4"><svg class="mx-auto h-9 w-9" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="#34D399" d="M1 0h6v1H1zM0 1h8v3H0zM1 4h6v1H1zM2 5h4v1H2zM3 6h2v1H3z"/><path fill="#0A0F1F" d="M3 1h2v3H3zM2 2h4v1H2z"/></svg><b class="mt-3 block text-[14px]">Tanpa sandi</b><span class="text-[12px] text-muted">Cukup ID tujuan</span></div>
+          <div class="pix-card tile p-4"><svg class="mx-auto h-9 w-9" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="#34D399" d="M1 0h2v1H1zM5 0h2v1H5zM0 1h8v3H0zM1 4h6v1H1zM2 5h4v1H2zM3 6h2v1H3z"/></svg><b class="mt-3 block text-[14px]">Dana kembali</b><span class="text-[12px] text-muted">Ke saldo bila gagal</span></div>
         </div>
-        <div class="mt-4 grid grid-cols-3 gap-2 text-center">
-          <div class="rounded-lg border border-line bg-sub p-3"><b class="block text-xs">Otomatis 24 Jam</b><span class="text-[10px] text-muted">Tanpa menunggu admin</span></div>
-          <div class="rounded-lg border border-line bg-sub p-3"><b class="block text-xs">Tanpa sandi</b><span class="text-[10px] text-muted">Cukup ID tujuan</span></div>
-          <div class="rounded-lg border border-line bg-sub p-3"><b class="block text-xs">Dana kembali</b><span class="text-[10px] text-muted">Ke saldo bila gagal</span></div>
-        </div>
-        <form id="track-form" class="mt-4 rounded-lg border-2 border-line bg-sub p-4">
-          <label for="track-input" class="text-[13px] font-bold">Cek pesanan</label>
-          <p class="mt-0.5 text-xs text-muted">Kode dari halaman bayar, diawali KG:</p>
-          <div class="mt-3 flex gap-2">
-            <input id="track-input" placeholder="# KG-XXXXXXXXXX" class="h-10 min-w-0 flex-1 rounded-md border border-line bg-surface px-3 text-sm outline-none focus:border-kanca-yellow" />
-            <button class="btn-pixel h-10 rounded-md bg-kanca-yellow px-5 text-sm font-bold text-[#1E293B]">Cek</button>
+        <form id="track-form" class="pix-card mt-5 p-5">
+          <label for="track-input" class="text-[17px] font-bold">Cek pesanan</label>
+          <p class="mt-1 text-[14px] text-muted">Kode dari halaman bayar, diawali KG-.</p>
+          <div class="mt-4 flex gap-3">
+            <div class="flex min-w-0 flex-1 items-center gap-2 border-[3px] border-kanca-teal bg-[#050814] px-3"><span class="font-ps text-kanca-teal">#</span><input id="track-input" placeholder="KG-XXXXXXXXXX" class="h-12 min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-muted" /></div>
+            <button class="btn-pixel h-[54px] border-2 border-black/60 bg-[#FFC933] px-6 text-[15px] font-bold text-[#1B1030] shadow-[3px_3px_0_rgb(0_0_0/.6)]">Cek</button>
           </div>
         </form>
       </div>
+    </section>
+
+    <!-- Produk & Jasa Toko -->
+    <section class="pix-card mt-16 p-5 sm:p-6">
+      <div class="flex items-center justify-between gap-2 border-b border-line pb-3">
+        <div class="flex items-center gap-2"><span class="rounded border border-line bg-sub px-2 py-0.5 font-pixel text-[10px] text-muted"><span data-ico="box" class="mr-1.5 inline-block align-[-2px]"></span>SHOP</span><h2 class="text-[13px] font-semibold">Produk &amp; Jasa Toko</h2></div>
+        <a href="lapak.html" class="text-xs font-bold text-kanca-ember hover:underline">Lihat semua 6</a>
+      </div>
+      <p class="mt-3 text-[13px] text-muted">Dikirim langsung oleh KancaGem lewat chat setelah pembayaran.</p>
+      <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <a href="lapak.html?kategori=Jasa%20Joki" class="rounded-lg border border-line bg-sub p-4 hover:border-kanca-coral"><b class="block text-[13px]">Jasa Joki</b><span class="mt-1 block text-xs text-muted">3 produk · mulai <b class="font-mono text-ink">Rp 35.000</b></span><span class="mt-2 block text-xs text-muted">Joki Rank Mobile Legends · Push Rank Free Fire · Joki Battle Pass Valorant</span></a>
+        <a href="lapak.html?kategori=Akun" class="rounded-lg border border-line bg-sub p-4 hover:border-kanca-coral"><b class="block text-[13px]">Akun</b><span class="mt-1 block text-xs text-muted">2 produk · mulai <b class="font-mono text-ink">Rp 914.000</b></span><span class="mt-2 block text-xs text-muted">Akun Genshin Impact AR 55 · Akun PUBG Mobile Conqueror</span></a>
+        <a href="lapak.html?kategori=Jasa%20Lain" class="rounded-lg border border-line bg-sub p-4 hover:border-kanca-coral"><b class="block text-[13px]">Jasa Lain</b><span class="mt-1 block text-xs text-muted">1 produk · mulai <b class="font-mono text-ink">Rp 75.000</b></span><span class="mt-2 block text-xs text-muted">Jasa Desain Logo &amp; Banner Toko</span></a>
+      </div>
+      <p class="mt-4 rounded-lg border border-line bg-sub p-3 text-xs text-muted">Produk di bagian ini dikirim <b class="text-ink">manual oleh penjual</b>, bukan otomatis. Setelah bayar kamu akan dihubungi lewat chat. Kalau tidak dikirim, dana kembali penuh.</p>
     </section>
   </main>
 
   <div id="site-footer"></div>
 
   <script src="js/data.js"></script>
+  <script src="js/reward.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>
