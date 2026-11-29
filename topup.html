@@ -14,7 +14,7 @@
 <body class="font-sans antialiased">
   <div id="site-header"></div>
 
-  <main class="mx-auto max-w-[1180px] px-4 py-6">
+  <main class="mx-auto max-w-[1180px] px-4 py-6 pb-28 lg:pb-6">
     <nav id="crumb" class="font-pixel text-[10px] text-muted"></nav>
 
     <div id="game-head" class="pxl-card mt-4 flex flex-wrap items-center gap-4 p-4"></div>
@@ -44,7 +44,7 @@
         <section class="pxl-card p-5 sm:p-6">
           <h2 class="flex items-center gap-2 font-pixel text-[12px]"><span class="grid h-6 w-6 place-items-center rounded bg-[#1E293B] text-[11px] text-white">2</span>STAGE 02 • PILIH NOMINAL TOP UP</h2>
           <div id="tabs" class="no-scrollbar mt-4 flex gap-2 overflow-x-auto"></div>
-          <div id="items" class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3"></div>
+          <div id="items" class="mt-4 grid grid-cols-2 gap-2.5 sm:gap-3 md:grid-cols-3"></div>
         </section>
 
         <!-- Stage 3 -->
@@ -56,7 +56,7 @@
       </div>
 
       <!-- Ringkasan -->
-      <aside class="space-y-5 lg:sticky lg:top-20">
+      <aside id="summary" class="scroll-mt-20 space-y-5 lg:sticky lg:top-20">
         <section class="pxl-card p-5">
           <h2 class="flex items-center gap-2 font-pixel text-[12px]"><span class="grid h-6 w-6 place-items-center rounded bg-[#1E293B] text-[11px] text-white">4</span>RINGKASAN PESANAN</h2>
           <dl class="mt-4 space-y-1.5 rounded-lg bg-sub p-3 text-[13px]">
@@ -110,7 +110,15 @@
     </div>
   </main>
 
-  <div id="site-footer"></div>
+  <!-- Bar total (hanya ponsel/tablet): ringkasan ada di bawah halaman -->
+  <div id="mobile-bar" class="fixed inset-x-0 bottom-0 z-30 border-t-2 border-line bg-surface/95 px-4 py-3 backdrop-blur lg:hidden">
+    <div class="mx-auto flex max-w-[1180px] items-center justify-between gap-3">
+      <div class="min-w-0"><p class="truncate font-pixel text-[9px] text-muted" id="m-item">PILIH NOMINAL</p><p id="m-total" class="text-xl font-extrabold leading-tight">Rp 0</p></div>
+      <a href="#summary" class="btn-pixel shrink-0 rounded-lg bg-kanca-yellow px-5 py-3 font-pixel text-[11px] font-bold text-[#1E293B]">LANJUT BAYAR ↓</a>
+    </div>
+  </div>
+
+  <div id="site-footer" class="pb-16 lg:pb-0"></div>
 
   <script src="js/data.js"></script>
   <script src="js/main.js"></script>

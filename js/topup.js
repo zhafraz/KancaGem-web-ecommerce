@@ -105,10 +105,10 @@
           ${it.tag ? `<span class="rounded px-1.5 py-0.5 font-pixel text-[9px] ${tagCls(it.tag)}">${it.tag}</span>` : '<span></span>'}
           <span class="grid h-5 w-5 place-items-center rounded-full border-2 text-[11px] ${on ? 'border-[#1E293B] bg-[#1E293B] text-white' : 'border-line text-transparent'}">✓</span>
         </span>
-        <span class="mt-2 block text-[15px] font-bold">${it.name}</span>
+        <span class="mt-2 block break-words text-sm font-bold sm:text-[15px]">${it.name}</span>
         <span class="block h-4 text-[11px] text-muted line-through">${it.was ? rupiah(it.was) : ''}</span>
         <span class="mt-2 flex items-end justify-between ${on ? 'bg-kanca-yellow/30' : 'bg-surface/60'} -mx-1 rounded px-1 py-1.5">
-          <span class="font-pixel text-[9px] text-muted">HARGA</span><span class="text-lg font-extrabold">${rupiah(it.price)}</span>
+          <span class="font-pixel text-[9px] text-muted">HARGA</span><span class="text-sm font-extrabold sm:text-lg">${rupiah(it.price)}</span>
         </span>
       </button>`;
     }).join('');
@@ -131,8 +131,8 @@
     $('#pay-list').innerHTML = PAYMENTS.map((p) => {
       const on = T.pay === p.id;
       return `<button type="button" data-pay="${p.id}" class="flex w-full items-center gap-4 rounded-lg border-2 p-3 text-left transition ${on ? 'border-kanca-blue/70 bg-kanca-blue/10 shadow-[3px_3px_0_rgb(var(--ink))]' : 'border-transparent bg-sub hover:border-line'}">
-        <span class="grid h-11 w-12 shrink-0 place-items-center rounded-md bg-surface font-pixel text-[9px]">${p.short}</span>
-        <span class="min-w-0 flex-1"><span class="flex flex-wrap items-center gap-2"><b class="text-[15px]">${p.name}</b>${p.badge ? `<span class="rounded bg-kanca-blue px-1.5 py-0.5 font-pixel text-[9px] text-white">${p.badge}</span>` : ''}</span><span class="block truncate text-xs text-muted">${p.desc}</span></span>
+        <span class="grid h-10 w-11 shrink-0 place-items-center rounded-md bg-surface font-pixel text-[8px] sm:h-11 sm:w-12 sm:text-[9px]">${p.short}</span>
+        <span class="min-w-0 flex-1"><span class="flex flex-wrap items-center gap-2"><b class="text-sm sm:text-[15px]">${p.name}</b>${p.badge ? `<span class="rounded bg-kanca-blue px-1.5 py-0.5 font-pixel text-[9px] text-white">${p.badge}</span>` : ''}</span><span class="block truncate text-xs text-muted">${p.desc}</span></span>
         <span class="shrink-0 text-right"><span class="block font-pixel text-[9px] text-muted">BIAYA: ${rupiah(p.fee).toUpperCase()}</span><span class="text-lg font-extrabold ${on ? 'text-kanca-blue' : ''}">${base === null ? '-' : rupiah(base + p.fee)}</span></span>
       </button>`;
     }).join('');
@@ -152,6 +152,8 @@
     $('#s-disc').textContent = money(-disc);
     $('#s-fee').textContent = rupiah(p.fee);
     $('#s-total').textContent = rupiah(total);
+    $('#m-total').textContent = rupiah(total);
+    $('#m-item').textContent = T.item ? T.item.name.toUpperCase() : 'PILIH NOMINAL';
     $('#s-coin').textContent = Math.floor(total / COIN_RATE) + bonusCoin();
     $('#s-balance').textContent = coins();
 

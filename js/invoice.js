@@ -74,7 +74,7 @@
     });
 
     // detail & rincian harga (nilai dari localStorage di-escape)
-    const row = (k, v) => `<div class="flex items-center justify-between gap-4"><dt class="text-muted">${k}</dt><dd class="text-right font-semibold">${v}</dd></div>`;
+    const row = (k, v) => `<div class="flex items-center justify-between gap-4"><dt class="shrink-0 text-muted">${k}</dt><dd class="min-w-0 break-words text-right font-semibold">${v}</dd></div>`;
     const when = new Date(o.createdAt).toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
     $('#detail').innerHTML =
       row('Invoice ID', `<span class="rounded bg-sub px-2 py-1 font-pixel text-[11px]">#${esc(o.id)}</span>`) +

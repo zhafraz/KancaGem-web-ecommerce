@@ -9,6 +9,9 @@
   --line: 52 64 88; --ink: 233 238 247; --muted: 148 163 184; --mint: 20 61 48;
   --soft: linear-gradient(135deg, #1A2236 0%, #1E2747 60%, #16304A 100%);
 }
+html { -webkit-text-size-adjust: 100%; }
+body { overflow-x: clip; }
+@media (max-width: 639px) { .pxl-card { box-shadow: 0 2px 0 rgb(var(--line)); } }
 body { background: rgb(var(--bg)); color: rgb(var(--ink)); transition: background .25s, color .25s; }
 .font-pixel { font-family: 'Silkscreen', monospace; letter-spacing: .04em; }
 .pxl-card { background: rgb(var(--surface)); border: 2px solid rgb(var(--line)); border-radius: 12px;

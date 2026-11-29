@@ -25,19 +25,27 @@ function renderHeader() {
         <span class="grid place-items-center w-9 h-9 rounded-lg bg-[#1E293B] text-kanca-yellow font-pixel text-sm">KG</span>
         <span class="leading-none"><span class="block font-pixel text-[15px] font-bold">KANCAGEM</span><span class="block font-pixel text-[8px] text-muted mt-0.5">TOP UP GAME</span></span>
       </a>
-      <nav class="hidden md:flex items-center gap-1 ml-3">${links('')}</nav>
-      <label class="hidden lg:flex items-center gap-2 ml-auto w-60 h-9 px-3 rounded-lg border border-line bg-sub text-muted">
+      <nav class="hidden lg:flex items-center gap-1 ml-3">${links('')}</nav>
+      <label class="hidden lg:flex items-center gap-2 ml-auto w-44 xl:w-60 h-9 px-3 rounded-lg border border-line bg-sub text-muted">
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <input data-search type="search" placeholder="Cari game..." class="w-full bg-transparent text-[13px] text-ink outline-none placeholder:text-muted" />
       </label>
       <div class="flex items-center gap-2 ml-auto lg:ml-0">
         <button id="theme-toggle" aria-label="Ganti tema" class="w-9 h-9 grid place-items-center rounded-lg border border-line bg-sub hover:bg-line/40"><span id="theme-icon">🌙</span></button>
-        <a href="invoice.html" class="hidden sm:inline-flex h-9 items-center rounded-lg border border-line bg-sub px-3 text-[13px] font-semibold hover:bg-line/40">Cek Transaksi</a>
+        <a href="invoice.html" class="hidden xl:inline-flex h-9 items-center rounded-lg border border-line bg-sub px-3 text-[13px] font-semibold hover:bg-line/40">Cek Transaksi</a>
         <a href="tentang.html" class="btn-pixel hidden sm:inline-flex h-9 items-center rounded-lg bg-kanca-yellow px-3 text-[13px] font-bold text-[#1E293B]">Masuk / Daftar</a>
-        <button id="menu-toggle" aria-label="Menu" class="md:hidden w-9 h-9 grid place-items-center rounded-lg border border-line">☰</button>
+        <button id="menu-toggle" aria-label="Menu" aria-expanded="false" class="lg:hidden w-9 h-9 grid place-items-center rounded-lg border border-line bg-sub">☰</button>
       </div>
     </div>
-    <nav id="mobile-menu" class="hidden md:hidden border-t border-line px-4 py-2 flex-col gap-1">${links('block')}<a href="tentang.html" class="block px-3 py-1.5 text-[13px] font-semibold">Tentang & Bantuan</a></nav>
+    <nav id="mobile-menu" class="hidden lg:hidden border-t border-line px-4 py-3 flex-col gap-1">
+      <label class="flex items-center gap-2 h-10 px-3 mb-1 rounded-lg border border-line bg-sub text-muted">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input data-search type="search" placeholder="Cari game..." class="w-full bg-transparent text-sm text-ink outline-none placeholder:text-muted" />
+      </label>
+      ${links('block py-2.5')}
+      <a href="tentang.html" class="block px-3 py-2.5 text-[13px] font-semibold sm:hidden">Masuk / Daftar</a>
+      <a href="tentang.html#faq" class="block px-3 py-2.5 text-[13px] font-semibold">Tentang &amp; Bantuan</a>
+    </nav>
   </header>
   <div class="bg-mint border-b border-line">
     <p class="mx-auto max-w-[1180px] px-4 py-2.5 text-center text-[13px] sm:text-sm">
@@ -54,8 +62,8 @@ function renderFooter() {
   el.innerHTML = `
   <footer class="mx-auto max-w-[1180px] px-4 pb-10">
     <div class="pxl-card p-6 sm:p-8">
-      <div class="grid gap-8 lg:grid-cols-[1.3fr_repeat(4,1fr)]">
-        <div>
+      <div class="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:grid-cols-[1.3fr_repeat(4,1fr)]">
+        <div class="col-span-2 sm:col-span-3 lg:col-span-1">
           <p class="font-pixel text-[9px] text-muted">CREDITS</p>
           <p class="mt-2 text-lg font-bold">KancaGem</p>
           <p class="mt-2 text-[13px] text-muted max-w-[260px]">Masukkan koin, diamond meluncur instan. Solusi top-up arcade terpercaya se-Indonesia.</p>
@@ -92,6 +100,7 @@ function initTheme() {
   $('#menu-toggle')?.addEventListener('click', () => {
     const m = $('#mobile-menu');
     m.classList.toggle('hidden'); m.classList.toggle('flex');
+    $('#menu-toggle').setAttribute('aria-expanded', String(!m.classList.contains('hidden')));
   });
 }
 
