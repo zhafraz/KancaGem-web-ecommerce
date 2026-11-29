@@ -59,3 +59,65 @@ const RECENT_ORDERS = [
 ];
 
 const rupiah = (n) => 'Rp ' + Number(n).toLocaleString('id-ID');
+
+/* ---------- Halaman Top Up ---------- */
+// Field akun per game: zone = Zone ID (teks), server = pilihan server. Default: hanya User ID.
+const GAME_FORMS = {
+  'mobile-legends': { full: 'Mobile Legends: Bang Bang', zone: 'Zone ID', zoneHint: '2024' },
+  'genshin-impact': { server: ['Asia', 'America', 'Europe', 'TW, HK, MO'], currency: 'Genesis Crystals' },
+  'honkai-star-rail': { server: ['Asia', 'America', 'Europe', 'TW, HK, MO'], currency: 'Oneiric Shards' },
+  'zenless-zone-zero': { server: ['Asia', 'America', 'Europe', 'TW, HK, MO'], currency: 'Monochrome' },
+  'wuthering-waves': { currency: 'Lunite' },
+  'valorant': { currency: 'VP' },
+  'call-of-duty-mobile': { currency: 'CP' },
+  'pubg-mobile': { currency: 'UC' },
+};
+
+// Katalog nominal khusus; game lain memakai generator dari harga terendah (productsFor)
+const PRODUCTS = {
+  'mobile-legends': {
+    'Diamonds': [
+      { name: '5 Diamonds', price: 1900 },
+      { name: '14 Diamonds', price: 4400, was: 4800 },
+      { name: '86 Diamonds', price: 22500, was: 24500, tag: '-8% FLASH' },
+      { name: '172 Diamonds', price: 45000, was: 49000, tag: 'HEMAT Rp 4K' },
+      { name: '257 Diamonds', price: 67500, was: 72000, tag: '-5% BONUS' },
+      { name: '344 Diamonds', price: 89900, was: 98000, tag: 'BEST VALUE' },
+      { name: '706 Diamonds', price: 175000, was: 195000, tag: '-10% SPECIAL' },
+      { name: '2195 Diamonds', price: 535000, was: 560000, tag: 'SULTAN PACK' },
+      { name: '3688 Diamonds', price: 890000, was: 940000, tag: 'VIP VAULT' },
+    ],
+    'Weekly Pass': [
+      { name: 'Weekly Diamond Pass', price: 28500, was: 32000, tag: 'TOP SELLER' },
+      { name: 'Twilight Pass', price: 145000, was: 150000, tag: 'SEASON PASS' },
+    ],
+    'Special Event Bundles': [
+      { name: 'Starlight Member', price: 148000, was: 155000, tag: 'EVENT' },
+      { name: 'Starlight Member Plus', price: 295000, was: 310000, tag: 'EVENT' },
+    ],
+  },
+  'free-fire': { 'Diamonds': [[5, 1000], [12, 2000], [50, 7000], [70, 10000], [140, 20000], [355, 50000], [720, 100000]].map(([n, p]) => ({ name: n + ' Diamonds', price: p })) },
+  'free-fire-max': { 'Diamonds': [[5, 1200], [12, 2300], [50, 7500], [70, 10500], [140, 21000], [355, 52000], [720, 104000]].map(([n, p]) => ({ name: n + ' Diamonds', price: p })) },
+};
+
+function productsFor(g) {
+  if (PRODUCTS[g.slug]) return PRODUCTS[g.slug];
+  const cur = (GAME_FORMS[g.slug] || {}).currency || 'Diamonds';
+  const steps = [[1, 10], [3, 30], [6, 60], [12, 130], [25, 280], [50, 580], [100, 1200]];
+  return { 'Top Up': steps.map(([m, amt], i) => ({
+    name: amt + ' ' + cur,
+    price: Math.round((g.price * m * (1 - i * 0.015)) / 100) * 100,
+    tag: i === 3 ? 'BEST VALUE' : i === 6 ? 'SULTAN PACK' : undefined,
+  })) };
+}
+
+const PAYMENTS = [
+  { id: 'qris', name: 'QRIS (Semua E-Wallet & M-Banking)', short: 'QRIS', desc: 'BCA, Mandiri, BRI, GoPay, OVO, ShopeePay, DANA', fee: 0, badge: 'TERCEPAT' },
+  { id: 'gopay', name: 'GoPay Wallet Direct', short: 'GOPAY', desc: 'Auto verifikasi tanpa upload bukti', fee: 500 },
+  { id: 'dana', name: 'DANA Dompet Digital', short: 'DANA', desc: 'Instan debit langsung ke aplikasi DANA', fee: 500 },
+  { id: 'ovo', name: 'OVO', short: 'OVO', desc: 'Bayar dari saldo OVO', fee: 500 },
+  { id: 'shopeepay', name: 'ShopeePay', short: 'SPAY', desc: 'Gunakan koin Shopee yang tersedia', fee: 500 },
+];
+
+const NICKNAMES = ['KancaGamer_ID', 'PixelHunter', 'NovaStriker', 'ArcadeKing', 'LunaBlade', 'CyberRonin', 'MochiSquad', 'BitWarrior'];
+const COIN_RATE = 900; // 1 KancaKoin per Rp 900 total bayar

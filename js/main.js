@@ -15,7 +15,7 @@ function renderHeader() {
   const el = $('#site-header');
   if (!el) return;
   const links = (cls) => NAV.map(([href, label]) => {
-    const active = href === page || (page === 'index.html' && label === 'Beranda');
+    const active = href === page || (page === 'index.html' && label === 'Beranda') || (page === 'topup.html' && label === 'Semua Game');
     return `<a href="${href}" class="${cls} ${active ? 'bg-kanca-yellow/15 border border-kanca-yellow text-kanca-orange' : 'border border-transparent hover:bg-sub'} rounded-lg px-3 py-1.5 text-[13px] font-semibold">${label}</a>`;
   }).join('');
   el.innerHTML = `
@@ -172,15 +172,21 @@ function initSearch() {
       $$('[data-search]').forEach((o) => { if (o !== input) o.value = input.value; });
       renderChips(); renderCatalog();
     });
-    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#chips')?.scrollIntoView({ behavior: 'smooth' }); });
+    input.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter') return;
+      if ($('#catalog')) $('#chips')?.scrollIntoView({ behavior: 'smooth' });
+      else location.href = 'index.html?q=' + encodeURIComponent(input.value.trim()); // dari halaman lain
+    });
   });
+  const q = new URLSearchParams(location.search).get('q');
+  if (q && $('#catalog')) { state.q = q; $$('[data-search]').forEach((i) => (i.value = q)); }
 }
 
 /* ---------- Hero carousel ---------- */
 function initHero() {
   const box = $('#hero-slide');
   if (!box) return;
-  let i = 0, timer;
+  let i = 0;
   const draw = () => {
     const s = HERO_SLIDES[i];
     box.innerHTML = `
@@ -194,7 +200,7 @@ function initHero() {
     $$('[data-dot]').forEach((d, n) => d.classList.toggle('bg-line', n !== i));
     $$('[data-player]').forEach((b, n) => b.classList.toggle('chip-on', n === i));
   };
-  const go = (n) => { i = n; draw(); clearInterval(timer); timer = setInterval(() => go((i + 1) % HERO_SLIDES.length), 5000); };
+  const go = (n) => { i = n; draw(); };
   $$('[data-player]').forEach((b, n) => b.addEventListener('click', () => go(n)));
   go(0);
 }
@@ -219,5 +225,5 @@ function initHome() {
 
 document.addEventListener('DOMContentLoaded', () => {
   renderHeader(); renderFooter(); initTheme();
-  renderChips(); renderCatalog(); initSearch(); initHero(); initHome();
+  initSearch(); renderChips(); renderCatalog(); initHero(); initHome();
 });
