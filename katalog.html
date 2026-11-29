@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0A0F1F" />
+  <link rel="icon" type="image/svg+xml" href="assets/logo/favicon.svg" />
+  <title>Semua Game - KancaGem</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&family=Space+Mono:wght@400;700&family=Space+Grotesk:wght@400;500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="js/tailwind-config.js"></script>
+  <link rel="stylesheet" href="css/custom.css" />
+</head>
+<body class="font-sans">
+  <div id="site-header"></div>
+
+  <main class="mx-auto max-w-[1320px] px-5 py-10 sm:px-10">
+    <nav class="text-center font-pixel text-[10px] text-muted"><a href="index.html" class="hover:text-ink">← Beranda</a> / <b class="text-ink">Semua Game</b></nav>
+    <h1 class="mt-6 text-center font-ps text-base leading-relaxed sm:text-2xl">SEMUA GAME</h1>
+    <label class="mx-auto mt-6 flex h-12 max-w-2xl items-center gap-2 rounded border-2 border-kanca-teal bg-sub px-4 text-muted">
+      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input data-search type="search" placeholder="Cari game, developer, atau kode..." class="w-full bg-transparent text-sm text-ink outline-none placeholder:text-muted" />
+    </label>
+    <div id="chips" class="mt-6 flex flex-wrap justify-center gap-2.5"></div>
+    <div id="catalog" class="mt-6"></div>
+  </main>
+  <div id="site-footer"></div>
+  <script>window.FULL_CATALOG = true;</script>
+  <script src="js/data.js"></script>
+  <script src="js/reward.js"></script>
+  <script src="js/main.js"></script>
+
+</body>
+</html>
