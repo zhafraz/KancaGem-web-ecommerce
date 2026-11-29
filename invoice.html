@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cek Pesanan - KancaGem</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="js/tailwind-config.js"></script>
+  <link rel="stylesheet" href="css/custom.css" />
+</head>
+<body class="font-sans antialiased">
+  <div id="site-header"></div>
+
+  <main class="mx-auto max-w-[1180px] px-4 py-6">
+    <!-- Tanpa kode / kode tidak ditemukan -->
+    <section id="view-empty" class="hidden">
+      <nav class="font-pixel text-[10px] text-muted"><a href="index.html" class="hover:text-ink">← Beranda</a> / <b class="text-ink">Cek Pesanan</b></nav>
+      <div class="pxl-card mx-auto mt-6 max-w-xl p-6 sm:p-8">
+        <p class="font-pixel text-sm">🔍 CEK PESANAN</p>
+        <p id="empty-msg" class="mt-2 text-sm text-muted">Masukkan kode invoice dari halaman pembayaran untuk melihat status pesananmu.</p>
+        <form class="track-form mt-4 flex gap-2">
+          <input class="track-input h-11 min-w-0 flex-1 rounded-lg border-2 border-line bg-sub px-3 font-pixel text-[11px] uppercase outline-none focus:border-kanca-yellow" placeholder="KG-XXXXXXXX" autocomplete="off" />
+          <button class="btn-pixel h-11 rounded-lg bg-kanca-yellow px-5 text-sm font-bold text-[#1E293B]">Lacak</button>
+        </form>
+        <div id="recent-orders" class="mt-6 hidden">
+          <p class="font-pixel text-[10px] text-muted">PESANAN DI PERANGKAT INI</p>
+          <ul id="recent-orders-list" class="mt-2 divide-y divide-line/60"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Detail invoice -->
+    <section id="view-order" class="hidden">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <nav class="flex flex-wrap items-center gap-1.5 font-pixel text-[10px] text-muted"><a href="index.html" class="hover:text-ink">← Beranda</a> / <a href="invoice.html" class="hover:text-ink">Cek Pesanan</a> / <b id="crumb-id" class="rounded border border-line bg-sub px-2 py-1 text-ink"></b></nav>
+        <button id="copy-btn" type="button" class="rounded-md border border-line bg-surface px-3 py-1.5 font-pixel text-[10px] text-muted hover:text-ink">⧉ Salin No. Pesanan</button>
+      </div>
+
+      <!-- Stepper + timer -->
+      <div class="pxl-card mt-5 grid gap-3 p-4 lg:grid-cols-[1fr_auto]">
+        <div id="steps" class="grid gap-3 md:grid-cols-3"></div>
+        <div id="timer-box" class="flex items-center gap-3 rounded-lg border-2 border-kanca-yellow bg-kanca-yellow/10 px-4 py-2.5 lg:ml-2">
+          <span class="text-xl text-kanca-orange">⏱</span>
+          <span><span class="block font-pixel text-[9px] text-kanca-orange">BATAS WAKTU</span><span id="timer" class="font-pixel text-lg">15:00</span></span>
+        </div>
+      </div>
+
+      <div class="mt-6 grid items-start gap-6 lg:grid-cols-[1.35fr_1fr]">
+        <div class="space-y-6">
+          <section class="pxl-card p-5 sm:p-7">
+            <h2 class="flex items-center gap-3 border-b border-line pb-4 font-pixel text-base"><span class="grid h-8 w-8 place-items-center rounded-md bg-[#1E293B] text-[11px] text-white">QR</span>PAYMENT GATE • QRIS INSTAN</h2>
+
+            <div id="qr-card" class="mx-auto mt-6 max-w-[400px] rounded-2xl border-2 border-line bg-sub p-5">
+              <div class="flex items-center justify-between"><b class="font-pixel text-sm">QRIS</b><span id="nmid" class="font-pixel text-[10px] text-muted"></span></div>
+              <div class="relative mx-auto mt-4 w-full max-w-[300px] rounded-xl border-[3px] border-[#1E293B] bg-white p-3">
+                <div id="qr"></div>
+                <div id="qr-overlay" class="absolute inset-0 hidden place-items-center rounded-lg bg-white/90 text-center"><span id="qr-overlay-text" class="font-pixel text-xs text-[#1E293B]"></span></div>
+              </div>
+              <p class="mt-5 text-center font-pixel text-[10px] text-muted">NOMINAL PEMBAYARAN</p>
+              <p id="qr-amount" class="mt-1 text-center text-3xl font-extrabold"></p>
+              <p class="mt-2 text-center"><span id="qr-note" class="inline-block rounded border border-kanca-blue/30 bg-kanca-blue/10 px-2 py-1 font-pixel text-[10px] text-kanca-blue"></span></p>
+              <div class="mt-4 text-center"><button id="dl-btn" type="button" class="rounded-lg border border-line bg-surface px-4 py-2 font-pixel text-[11px] hover:bg-sub">⬇ Unduh Kode QRIS</button></div>
+              <div class="mt-5 border-t border-line pt-4 text-center">
+                <p class="font-pixel text-[9px] text-muted">MENERIMA PEMBAYARAN MELALUI</p>
+                <div id="accepts" class="mt-3 flex flex-wrap justify-center gap-2"></div>
+              </div>
+            </div>
+
+            <div class="mt-7 border-t border-line pt-5">
+              <h3 class="flex items-center gap-2 font-pixel text-[12px]"><span class="h-2.5 w-2.5 rounded-full bg-kanca-yellow"></span>CARA BAYAR VIA QRIS</h3>
+              <div class="mt-3 space-y-3 pl-5 text-[13px] leading-relaxed text-muted">
+                <p>Buka aplikasi e-wallet (<b class="text-ink">GoPay, OVO, DANA, ShopeePay</b>) atau mobile banking (<b class="text-ink">BCA Mobile, Livin' by Mandiri, BRImo, BNI Mobile</b>).</p>
+                <p>Pilih menu <b class="text-ink">Bayar / Scan QR</b> pada aplikasi pilihan Anda, lalu arahkan kamera ke kode QRIS di atas.</p>
+                <p>Pastikan nama merchant adalah <b class="text-ink">KANCAGEM TOP UP</b> dan nominal pembayaran tepat.</p>
+                <p>Konfirmasi transaksi dan masukkan PIN keamanan Anda. Transaksi akan terverifikasi otomatis dalam 10–60 detik.</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="rounded-xl border-2 border-kanca-green/40 bg-kanca-green/10 p-4 text-[13px]">
+            <p class="font-pixel text-[12px] text-kanca-green">GARANSI PENGIRIMAN 10-15 MENIT</p>
+            <p class="mt-1 text-muted">Item akan otomatis dikirim ke akun Anda begitu sistem menerima konfirmasi pembayaran. Jika item gagal diproses karena gangguan server, saldo 100% kembali ke KancaKoin Anda.</p>
+          </section>
+        </div>
+
+        <aside class="space-y-5 lg:sticky lg:top-20">
+          <section class="pxl-card p-5 sm:p-6">
+            <div class="flex items-center justify-between border-b border-line pb-4">
+              <h2 class="flex items-center gap-2 font-pixel text-[12px]"><span class="grid h-6 w-6 place-items-center rounded bg-[#1E293B] text-[11px] text-white">4</span>RINGKASAN PESANAN</h2>
+              <span id="live" class="rounded border px-2 py-0.5 font-pixel text-[10px]"></span>
+            </div>
+            <dl id="detail" class="mt-4 space-y-3 text-[13px]"></dl>
+            <div class="mt-4 space-y-2 border-t border-line pt-4 text-[13px]" id="money"></div>
+            <div id="coin-box" class="mt-4 rounded-lg border border-kanca-yellow/60 bg-kanca-yellow/10 p-3 text-xs"></div>
+            <button id="check-btn" type="button" class="btn-pixel mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-kanca-yellow font-pixel text-[12px] font-bold text-[#1E293B] disabled:cursor-not-allowed disabled:opacity-50">CEK STATUS PEMBAYARAN ⟳</button>
+            <p id="check-note" class="mt-2 text-center text-[11px] text-muted">Mode simulasi: tombol ini menganggap pembayaran QRIS sudah diterima.</p>
+            <a id="wa-btn" href="https://wa.me/" target="_blank" rel="noopener" class="mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-line bg-surface text-[13px] font-semibold hover:bg-sub">💬 Butuh Bantuan? Chat CS WhatsApp</a>
+          </section>
+
+          <section class="pxl-card p-5">
+            <h3 class="font-pixel text-[11px]">🔍 LACAK INVOICE LAIN</h3>
+            <p class="mt-2 text-xs text-muted">Memeriksa status pesanan sebelumnya? Masukkan kode invoice di sini:</p>
+            <form class="track-form mt-3 flex gap-2">
+              <input class="track-input h-10 min-w-0 flex-1 rounded-lg border-2 border-line bg-sub px-3 font-pixel text-[11px] uppercase outline-none focus:border-kanca-yellow" placeholder="KG-XXXXXXXX" autocomplete="off" />
+              <button class="btn-pixel h-10 rounded-lg bg-kanca-yellow px-4 text-sm font-bold text-[#1E293B]">Lacak</button>
+            </form>
+          </section>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/invoice.js"></script>
+</body>
+</html>
