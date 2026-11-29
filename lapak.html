@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0A0F1F" />
+  <link rel="icon" type="image/svg+xml" href="assets/logo/favicon.svg" />
+  <title>Produk & Jasa - KancaGem</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&family=Space+Mono:wght@400;700&family=Space+Grotesk:wght@400;500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="js/tailwind-config.js"></script>
+  <link rel="stylesheet" href="css/custom.css" />
+</head>
+<body class="">
+  <div id="site-header"></div>
+
+  <main class="mx-auto max-w-[1320px] px-5 py-10 sm:px-10">
+    <nav class="text-center font-pixel text-[10px] text-muted"><a href="index.html" class="hover:text-ink">← Beranda</a> / <b class="text-ink">Produk &amp; Jasa</b></nav>
+    <h1 class="mt-6 text-center font-ps text-base leading-relaxed sm:text-2xl">PRODUK &amp; JASA TOKO</h1>
+    <p class="mx-auto mt-3 max-w-2xl text-center text-[13px] text-muted">Dikirim <b class="text-ink">manual oleh penjual</b> lewat chat setelah pembayaran, bukan otomatis. Kalau tidak dikirim, dana kembali penuh.</p>
+    <div id="lapak-chips" class="mt-6 flex flex-wrap justify-center gap-2.5"></div>
+    <div id="lapak-grid" class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
+  </main>
+
+  <div id="modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-4">
+    <form id="order-form" class="pxl-card max-h-full w-full max-w-md overflow-y-auto p-5" novalidate>
+      <div class="flex items-start justify-between gap-3"><div><p class="font-pixel text-[10px] text-muted">PESAN PRODUK</p><h2 id="m-title" class="mt-1 text-lg font-bold"></h2><p id="m-price" class="font-pixel text-kanca-teal"></p></div><button type="button" id="m-close" aria-label="Tutup" class="rounded-lg border border-line px-2.5 py-1">✕</button></div>
+      <label class="mt-4 block font-pixel text-[10px] text-muted">NOMOR WHATSAPP</label>
+      <input id="m-wa" inputmode="numeric" placeholder="08123456789" class="mt-1 h-11 w-full rounded-lg border-2 border-line bg-sub px-3 text-sm outline-none focus:border-kanca-coral" />
+      <label class="mt-3 block font-pixel text-[10px] text-muted">CATATAN (ID GAME, TARGET RANK, DLL)</label>
+      <textarea id="m-note" rows="3" maxlength="200" class="mt-1 w-full rounded-lg border-2 border-line bg-sub px-3 py-2 text-sm outline-none focus:border-kanca-coral"></textarea>
+      <p id="m-err" class="mt-2 hidden text-[12px] text-kanca-red"></p>
+      <button class="btn-pixel mt-4 h-12 w-full rounded-lg bg-kanca-coral font-pixel text-[12px] font-bold text-[#12302C]">LANJUT BAYAR →</button>
+    </form>
+  </div>
+  <div id="site-footer"></div>
+  <script src="js/data.js"></script>
+  <script src="js/reward.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/lapak.js"></script>
+</body>
+</html>
