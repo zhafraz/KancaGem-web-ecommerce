@@ -121,3 +121,39 @@ const PAYMENTS = [
 
 const NICKNAMES = ['KancaGamer_ID', 'PixelHunter', 'NovaStriker', 'ArcadeKing', 'LunaBlade', 'CyberRonin', 'MochiSquad', 'BitWarrior'];
 const COIN_RATE = 900; // 1 KancaKoin per Rp 900 total bayar
+
+/* ---------- Promo, KancaKoin & voucher ---------- */
+const inDays = (d) => Date.now() + d * 864e5; // tanggal berakhir relatif agar demo selalu aktif
+const PROMOS = [
+  { code: 'KANCABONUS', game: 'mobile-legends', games: null, kind: 'diskon', percent: 8, tag: '-8% FLASH', until: inDays(1), title: 'Diskon Weekly Diamond Pass MLBB', desc: 'Potongan harga langsung untuk langganan mingguan Mobile Legends tanpa batas kuota harian. Kode berlaku untuk semua game.' },
+  { code: 'WUWAPOWER', game: 'wuthering-waves', games: ['wuthering-waves'], kind: 'event', bonusCoin: 50, until: inDays(5), title: 'Bonus Koin Event Banner Wuthering Waves', desc: 'Ekstra +50 KancaKoin untuk pembelian Lunite Subscription atau Astrite Pack pilihan.' },
+  { code: 'STARRAIL88', game: 'honkai-star-rail', games: ['honkai-star-rail'], kind: 'cashback', bonusCoin: 40, until: inDays(8), title: 'Cashback QRIS Honkai: Star Rail', desc: 'Cashback otomatis masuk ke dompet koin untuk setiap pembayaran via QRIS Instan.' },
+  { code: 'VALORANTVP', game: 'valorant', games: ['valorant'], kind: 'diskon', percent: 10, max: 35000, tag: '-10% SPECIAL', until: inDays(3), title: 'Flash Sale Valorant Points Bundle', desc: 'Hemat hingga Rp 35.000 untuk bundle skin senjata edisi khusus.' },
+  { code: 'GENSHINCOIN', game: 'genshin-impact', games: ['genshin-impact'], kind: 'event', bonusCoin: 60, until: inDays(12), title: 'Blessing of the Welkin Moon Promo', desc: 'Top up instan dengan garansi harga termurah dan poin loyalty reward ganda.' },
+  { code: 'FFBOOYAH', game: 'free-fire', games: ['free-fire', 'free-fire-max'], kind: 'cashback', bonusCoin: 30, until: inDays(2), title: 'Free Fire Max Elite Pass Cashback', desc: 'Cashback koin untuk upgrade pass akhir pekan secara otomatis.' },
+];
+
+// Hitung efek kode promo untuk game & harga tertentu
+function calcPromo(code, slug, price) {
+  const p = PROMOS.find((x) => x.code === code);
+  if (!p) return { ok: false, reason: 'Kode tidak berlaku.' };
+  if (p.until < Date.now()) return { ok: false, reason: 'Promo sudah berakhir.' };
+  if (p.games && !p.games.includes(slug)) {
+    return { ok: false, reason: 'Kode hanya berlaku untuk ' + p.games.map((s) => (GAMES.find((g) => g.slug === s) || {}).name).join(' / ') + '.' };
+  }
+  const discount = p.percent ? Math.min(Math.round((price * p.percent) / 100), p.max || Infinity) : 0;
+  return { ok: true, promo: p, discount, bonusCoin: p.bonusCoin || 0 };
+}
+
+const VOUCHER_TIERS = [
+  { cost: 100, amount: 2000, min: 20000, tier: 'TIER 1', note: 'Minimal transaksi Rp 20.000 untuk semua judul game di katalog.' },
+  { cost: 250, amount: 5500, min: 50000, tier: 'REKOMENDASI', badge: 'POPULER', note: 'Minimal transaksi Rp 50.000 untuk semua kategori top-up.' },
+  { cost: 500, amount: 12000, min: 100000, tier: 'HEMAT MAKSIMAL', badge: 'BEST VALUE', note: 'Minimal transaksi Rp 100.000 tanpa batas kuota harian.' },
+];
+
+// Penyimpanan saldo & voucher (localStorage). Pengunjung baru dapat bonus awal 450 koin.
+const getCoins = () => { try { return Number(localStorage.getItem('kg-coins')) || 0; } catch (e) { return 0; } };
+const setCoins = (n) => { try { localStorage.setItem('kg-coins', String(Math.max(0, n))); } catch (e) {} };
+const getVouchers = () => { try { return JSON.parse(localStorage.getItem('kg-vouchers') || '[]'); } catch (e) { return []; } };
+const saveVouchers = (v) => { try { localStorage.setItem('kg-vouchers', JSON.stringify(v)); } catch (e) {} };
+try { if (localStorage.getItem('kg-coins') === null) localStorage.setItem('kg-coins', '450'); } catch (e) {}

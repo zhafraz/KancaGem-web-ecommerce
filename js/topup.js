@@ -14,7 +14,7 @@
   const tabNames = Object.keys(products);
   const gameName = form.full || game.name;
 
-  const T = { tab: tabNames[0], item: null, pay: 'qris', promo: false, verified: false, nick: '', server: '', token: 0 };
+  const T = { tab: tabNames[0], item: null, pay: 'qris', promo: '', voucherId: '', verified: false, nick: '', server: '', token: 0 };
   T.item = products[T.tab][0];
 
   const coins = () => { try { return Number(localStorage.getItem('kg-coins')) || 0; } catch (e) { return 0; } };
@@ -116,7 +116,14 @@
   }
 
   /* ---------- Stage 3: pembayaran ---------- */
-  const discount = () => (T.promo && T.item ? Math.round((T.item.price * PROMO.percent) / 100) : 0);
+  const promoRes = () => (T.promo && T.item ? calcPromo(T.promo, slug, T.item.price) : null);
+  const promoDisc = () => { const r = promoRes(); return r && r.ok ? r.discount : 0; };
+  const bonusCoin = () => { const r = promoRes(); return r && r.ok ? r.bonusCoin : 0; };
+  const voucherDisc = () => {
+    const v = getVouchers().find((x) => x.id === T.voucherId);
+    return v && T.item && T.item.price >= v.min ? v.amount : 0;
+  };
+  const discount = () => Math.min(T.item ? T.item.price : 0, promoDisc() + voucherDisc());
   const payOf = (id) => PAYMENTS.find((p) => p.id === id);
 
   function renderPay() {
@@ -145,14 +152,24 @@
     $('#s-disc').textContent = money(-disc);
     $('#s-fee').textContent = rupiah(p.fee);
     $('#s-total').textContent = rupiah(total);
-    $('#s-coin').textContent = Math.floor(total / COIN_RATE);
+    $('#s-coin').textContent = Math.floor(total / COIN_RATE) + bonusCoin();
     $('#s-balance').textContent = coins();
 
     const msg = $('#promo-msg');
-    if (T.promo && T.item) {
+    const pr = promoRes();
+    if (pr && pr.ok) {
       msg.className = 'mt-1.5 flex justify-between rounded bg-kanca-yellow/30 px-3 py-1.5 font-pixel text-[10px]';
-      msg.innerHTML = `<span>✓ Kode ${PROMO.code} (-${PROMO.percent}%)</span><span>${money(-disc)}</span>`;
+      msg.innerHTML = `<span>✓ Kode ${pr.promo.code}${pr.promo.percent ? ` (-${pr.promo.percent}%)` : ''}</span><span>${pr.discount ? money(-pr.discount) : '+' + pr.bonusCoin + ' KOIN'}</span>`;
     }
+
+    // voucher hasil tukar KancaKoin
+    const vs = getVouchers();
+    $('#voucher-wrap').classList.toggle('hidden', !vs.length);
+    const sel = $('#voucher-select');
+    sel.innerHTML = '<option value="">Tanpa voucher</option>' + vs.map((v) =>
+      `<option value="${v.id}" ${T.item && T.item.price < v.min ? 'disabled' : ''}>Diskon ${rupiah(v.amount)} (min ${rupiah(v.min)})</option>`).join('');
+    sel.value = vs.some((v) => v.id === T.voucherId && T.item && T.item.price >= v.min) ? T.voucherId : '';
+    T.voucherId = sel.value;
     $('#promo-btn').textContent = T.promo ? 'LEPAS' : 'PAKAI';
 
     const ready = T.verified && T.item;
@@ -165,23 +182,24 @@
   /* ---------- Promo ---------- */
   $('#promo-btn').addEventListener('click', () => {
     const msg = $('#promo-msg');
-    if (T.promo) { T.promo = false; $('#promo-input').value = ''; msg.classList.add('hidden'); return render(); }
+    if (T.promo) { T.promo = ''; $('#promo-input').value = ''; msg.classList.add('hidden'); return render(); }
     const code = $('#promo-input').value.trim().toUpperCase();
-    if (code === PROMO.code) {
-      if (!T.item) { msg.className = 'mt-1.5 rounded bg-kanca-red/10 px-3 py-1.5 font-pixel text-[10px] text-kanca-red'; msg.textContent = 'Pilih nominal dulu sebelum pakai kode.'; return; }
-      T.promo = true; $('#promo-input').value = code;
-      render();
-    } else {
-      msg.className = 'mt-1.5 rounded bg-kanca-red/10 px-3 py-1.5 font-pixel text-[10px] text-kanca-red';
-      msg.textContent = code ? 'Kode tidak berlaku.' : 'Masukkan kode promo dulu.';
-    }
+    const fail = (t) => { msg.className = 'mt-1.5 rounded bg-kanca-red/10 px-3 py-1.5 font-pixel text-[10px] text-kanca-red'; msg.textContent = t; };
+    if (!code) return fail('Masukkan kode promo dulu.');
+    if (!T.item) return fail('Pilih nominal dulu sebelum pakai kode.');
+    const r = calcPromo(code, slug, T.item.price);
+    if (!r.ok) return fail(r.reason);
+    T.promo = code; $('#promo-input').value = code;
+    render();
   });
+  $('#voucher-select').addEventListener('change', (e) => { T.voucherId = e.target.value; render(); });
 
   /* ---------- Bayar: simpan pesanan lalu ke invoice ---------- */
   $('#pay-btn').addEventListener('click', () => {
     if (!(T.verified && T.item)) return;
     const p = payOf(T.pay);
     const disc = discount();
+    const usedVoucher = voucherDisc() > 0 ? T.voucherId : '';
     const rand = Array.from({ length: 8 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join('');
     const now = Date.now();
     const order = {
@@ -190,8 +208,8 @@
       userId: uid.value.trim(), zone: zone ? zone.value.trim() : '', nickname: T.nick,
       item: T.item.name, price: T.item.price, discount: disc, fee: p.fee,
       total: T.item.price - disc + p.fee,
-      method: p.name, promo: T.promo ? PROMO.code : '',
-      coin: Math.floor((T.item.price - disc + p.fee) / COIN_RATE),
+      method: p.name, promo: [promoRes() && promoRes().ok ? T.promo : '', usedVoucher ? 'VOUCHER KOIN' : ''].filter(Boolean).join(' + '),
+      coin: Math.floor((T.item.price - disc + p.fee) / COIN_RATE) + bonusCoin(),
       status: 'pending', createdAt: now, expiresAt: now + 15 * 60 * 1000,
     };
     try {
@@ -199,8 +217,11 @@
       all[order.id] = order;
       localStorage.setItem('kg-orders', JSON.stringify(all));
     } catch (e) {}
+    if (usedVoucher) saveVouchers(getVouchers().filter((v) => v.id !== usedVoucher)); // voucher sekali pakai
     location.href = 'invoice.html?id=' + order.id;
   });
 
   render();
+  const preset = new URLSearchParams(location.search).get('promo'); // dari tombol "Pakai Promo"
+  if (preset) { $('#promo-input').value = preset.toUpperCase(); $('#promo-btn').click(); }
 })();
