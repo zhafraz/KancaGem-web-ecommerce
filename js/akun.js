@@ -1,10 +1,14 @@
 // KancaGem - halaman Akun (demo, data di localStorage): daftar/masuk, riwayat pesanan, referral
 (() => {
+  // Tautan lama akun.html#referral: referral kini punya halaman sendiri
+  const toReferral = () => { if (location.hash === '#referral') location.replace('referral.html'); };
+  toReferral(); window.addEventListener('hashchange', toReferral);
+  if (location.hash === '#referral') return;
   const read = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v === null ? d : v; } catch (e) { return d; } };
   const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const hash = (s) => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36).toUpperCase(); };
-  const refOf = (email) => 'KG' + hash(email).slice(0, 5).padStart(5, 'X');
+  const refOf = (email) => Reward.refCode(email);
   let mode = 'login';
 
   function view() {
@@ -29,19 +33,19 @@
     $('#auth-msg').classList.add('hidden');
   }));
 
+  // Mode demo: email apa pun asal @gmail.com, password bebas (boleh kosong). Masuk dengan email baru otomatis membuat akun.
   $('#auth-form').addEventListener('submit', (e) => {
     e.preventDefault();
-    const f = new FormData(e.target), name = (f.get('name') || '').trim(), email = (f.get('email') || '').trim().toLowerCase(), pass = f.get('pass') || '';
+    const f = new FormData(e.target), email = (f.get('email') || '').trim().toLowerCase(), name = (f.get('name') || '').trim();
     const err = (t) => { const m = $('#auth-msg'); m.textContent = t; m.classList.remove('hidden'); };
-    if (!/^\S+@\S+\.\S+$/.test(email)) return err('Format email belum benar.');
-    if (pass.length < 6) return err('Password minimal 6 karakter.');
+    if (!/^[^\s@]+@gmail\.com$/.test(email)) return err('Gunakan email Gmail, contoh: namamu@gmail.com.');
     const users = read('kg-users', {});
-    if (mode === 'register') {
-      if (!name) return err('Nama wajib diisi.');
-      if (users[email]) return err('Email sudah terdaftar. Silakan masuk.');
-      users[email] = { name, email, pw: hash(pass) }; write('kg-users', users);
-    } else if (!users[email] || users[email].pw !== hash(pass)) return err('Email atau password salah.');
-    write('kg-user', { name: users[email].name, email }); location.reload();
+    const fallback = email.split('@')[0].replace(/[._-]+/g, ' ').trim().slice(0, 24) || 'Gamer';
+    if (!users[email]) users[email] = { name: name || fallback, email };
+    else if (mode === 'register' && name) users[email].name = name;
+    write('kg-users', users);
+    write('kg-user', { name: users[email].name, email });
+    location.reload();
   });
 
   $('#logout').addEventListener('click', () => { try { localStorage.removeItem('kg-user'); } catch (e) {} location.href = 'index.html'; });
@@ -51,12 +55,10 @@
   });
   $('#ref-form').addEventListener('submit', (e) => {
     e.preventDefault();
-    const u = read('kg-user', null), code = $('#ref-in').value.trim().toUpperCase(), msg = $('#ref-msg');
-    if (!code) return (msg.textContent = 'Masukkan kode teman dulu.');
-    if (code === refOf(u.email)) return (msg.textContent = 'Tidak bisa memakai kodemu sendiri.');
-    if (!/^KG[A-Z0-9]{5}$/.test(code)) return (msg.textContent = 'Format kode tidak valid.');
-    if (read('kg-ref-used', false)) return (msg.textContent = 'Kode referral hanya bisa diklaim sekali.');
-    write('kg-ref-used', true); Reward.add(REFERRAL_COINS, 'referral', 'Klaim kode teman'); msg.textContent = `Berhasil! +${REFERRAL_COINS} KancaKoin masuk ke saldomu.`; view();
+    const u = read('kg-user', null), msg = $('#ref-msg');
+    const r = Reward.claimReferral($('#ref-in').value, u && u.email);
+    msg.textContent = r.ok ? `Berhasil! +${r.coins} KancaKoin masuk ke saldomu.` : r.reason;
+    if (r.ok) view();
   });
 
   view();
