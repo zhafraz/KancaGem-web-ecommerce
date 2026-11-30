@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0A0F1F" />
+  <meta name="theme-color" content="#011638" />
   <link rel="icon" type="image/svg+xml" href="assets/logo/favicon.svg" />
   <title>Cek Pesanan - KancaGem</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -25,7 +25,7 @@
         <p id="empty-msg" class="mt-2 text-sm text-muted">Masukkan kode invoice dari halaman pembayaran untuk melihat status pesananmu.</p>
         <form class="track-form mt-4 flex gap-2">
           <input class="track-input h-11 min-w-0 flex-1 rounded-lg border-2 border-line bg-sub px-3 font-mono text-[11px] uppercase outline-none focus:border-kanca-coral" placeholder="KG-XXXXXXXX" autocomplete="off" />
-          <button class="btn-pixel h-11 rounded-lg bg-kanca-coral px-5 text-sm font-bold text-[#12302C]">Lacak</button>
+          <button class="btn-pixel h-11 rounded-lg bg-kanca-coral px-5 text-sm font-bold text-navy">Lacak</button>
         </form>
         <div id="recent-orders" class="mt-6 hidden">
           <p class="font-pixel text-[10px] text-muted">PESANAN DI PERANGKAT INI</p>
@@ -53,13 +53,13 @@
       <div class="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-[1.35fr_1fr]">
         <div class="space-y-6">
           <section class="pxl-card p-5 sm:p-7">
-            <h2 class="flex items-center gap-3 border-b border-line pb-4 font-pixel text-base"><span class="grid h-8 w-8 place-items-center rounded-md bg-[#12302C] text-[11px] text-white">QR</span>PAYMENT GATE • QRIS INSTAN</h2>
+            <h2 class="flex items-center gap-3 border-b border-line pb-4 font-pixel text-base"><span class="grid h-8 w-8 place-items-center rounded-md bg-royal-deep text-[11px] text-white">QR</span>PAYMENT GATE • QRIS INSTAN</h2>
 
             <div id="qr-card" class="mx-auto mt-6 max-w-[400px] rounded-2xl border-2 border-line bg-sub p-5">
               <div class="flex items-center justify-between"><b class="font-pixel text-sm">QRIS</b><span id="nmid" class="font-pixel text-[10px] text-muted"></span></div>
-              <div class="relative mx-auto mt-4 w-full max-w-[300px] rounded-xl border-[3px] border-[#12302C] bg-white p-3">
+              <div class="relative mx-auto mt-4 w-full max-w-[300px] rounded-xl border-[3px] border-royal-deep bg-white p-3">
                 <div id="qr"></div>
-                <div id="qr-overlay" class="absolute inset-0 hidden place-items-center rounded-lg bg-white/90 text-center"><span id="qr-overlay-text" class="font-pixel text-xs text-[#12302C]"></span></div>
+                <div id="qr-overlay" class="absolute inset-0 hidden place-items-center rounded-lg bg-white/90 text-center"><span id="qr-overlay-text" class="font-pixel text-xs text-navy"></span></div>
               </div>
               <p class="mt-5 text-center font-pixel text-[10px] text-muted">NOMINAL PEMBAYARAN</p>
               <p id="qr-amount" class="mt-1 text-center text-3xl font-extrabold"></p>
@@ -91,13 +91,13 @@
         <aside class="space-y-5 lg:sticky lg:top-20">
           <section class="pxl-card p-5 sm:p-6">
             <div class="flex items-center justify-between border-b border-line pb-4">
-              <h2 class="flex items-center gap-2 font-pixel text-[12px]"><span class="grid h-6 w-6 place-items-center rounded bg-[#12302C] text-[11px] text-white">4</span>RINGKASAN PESANAN</h2>
+              <h2 class="flex items-center gap-2 font-pixel text-[12px]"><span class="grid h-6 w-6 place-items-center rounded bg-royal-deep text-[11px] text-white">4</span>RINGKASAN PESANAN</h2>
               <span id="live" class="rounded border px-2 py-0.5 font-pixel text-[10px]"></span>
             </div>
             <dl id="detail" class="mt-4 space-y-3 text-[13px]"></dl>
             <div class="mt-4 space-y-2 border-t border-line pt-4 text-[13px]" id="money"></div>
             <div id="coin-box" class="mt-4 rounded-lg border border-kanca-coral/60 bg-kanca-coral/10 p-3 text-xs"></div>
-            <button id="check-btn" type="button" class="btn-pixel mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-kanca-coral font-pixel text-[12px] font-bold text-[#12302C] disabled:cursor-not-allowed disabled:opacity-50">CEK STATUS PEMBAYARAN ⟳</button>
+            <button id="check-btn" type="button" class="btn-pixel mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-kanca-coral font-pixel text-[12px] font-bold text-navy disabled:cursor-not-allowed disabled:opacity-50">CEK STATUS PEMBAYARAN ⟳</button>
             <p id="check-note" class="mt-2 text-center text-[11px] text-muted">Mode simulasi: tombol ini menganggap pembayaran QRIS sudah diterima.</p>
             <a id="wa-btn" href="https://wa.me/" target="_blank" rel="noopener" class="mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-line bg-surface text-[13px] font-semibold hover:bg-sub">💬 Butuh Bantuan? Chat CS WhatsApp</a>
           </section>
@@ -107,7 +107,7 @@
             <p class="mt-2 text-xs text-muted">Memeriksa status pesanan sebelumnya? Masukkan kode invoice di sini:</p>
             <form class="track-form mt-3 flex gap-2">
               <input class="track-input h-10 min-w-0 flex-1 rounded-lg border-2 border-line bg-sub px-3 font-mono text-[11px] uppercase outline-none focus:border-kanca-coral" placeholder="KG-XXXXXXXX" autocomplete="off" />
-              <button class="btn-pixel h-10 rounded-lg bg-kanca-coral px-4 text-sm font-bold text-[#12302C]">Lacak</button>
+              <button class="btn-pixel h-10 rounded-lg bg-kanca-coral px-4 text-sm font-bold text-navy">Lacak</button>
             </form>
           </section>
         </aside>
