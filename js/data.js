@@ -142,7 +142,7 @@ const COIN_RATE = 500; // 1 KancaKoin per Rp 500 total bayar
 const BRAND = {
   name: 'KANCAGEM',
   tagline: 'TOP UP GAME',
-  logo: 'assets/logo/logo-mark.svg',
+  logo: 'assets/logo/maskot.png',
 };
 
 /* ---------- Aturan reward (satu-satunya sumber angka) ---------- */
