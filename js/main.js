@@ -1,13 +1,3 @@
-// ============================================================
-// main.js - kerangka yang sama di SEMUA halaman:
-//           header, menu, footer, menu bawah (ponsel), tombol WhatsApp, logo
-//
-// Urutan file JS di tiap halaman:
-//   utils.js -> data.js -> reward.js -> main.js -> (file khusus halaman)
-// ============================================================
-
-// Nama file halaman yang sedang dibuka, contoh: "topup.html"
-// (kalau alamatnya hanya "/", kita anggap "index.html")
 let currentPage = location.pathname.split('/').pop();
 if (currentPage === '') {
   currentPage = 'index.html';

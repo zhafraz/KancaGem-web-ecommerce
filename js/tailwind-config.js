@@ -1,17 +1,3 @@
-// ============================================================
-// tailwind-config.js - pengaturan Tailwind (dimuat setelah script CDN Tailwind)
-//
-// Di sini kita "mengajari" Tailwind nama-nama baru, supaya di HTML cukup
-// menulis kelas pendek seperti  bg-kanca-lime  atau  shadow-pixel.
-//
-// Palet: Navy #011638, Royal #0D21A1, Putih keabuan #EFF0F2, Emas #EEC643, Hitam #141414.
-// Header & footer memakai zona navy (class "blue-zone"),
-// kotak promo memakai zona royal (class "royal-zone").
-// ============================================================
-
-// Semua warna memakai CSS variable (lihat css/custom.css, bagian "PALET").
-// Dengan begitu satu nama warna bisa berbeda isi di tiap zona.
-// Hasil fungsi ini contohnya:  rgb(var(--navy) / <alpha-value>)
 function warna(namaVariabel) {
   return 'rgb(var(--' + namaVariabel + ') / <alpha-value>)';
 }

@@ -1,11 +1,3 @@
-// ============================================================
-// referral.js - halaman Referral (referral.html)
-// Bisa dibuka tanpa login:
-//   - Belum login : penjelasan + klaim kode teman
-//   - Sudah login : kodemu muncul dan bisa disalin
-// (USER ada di main.js: akun yang sedang masuk, atau null)
-// ============================================================
-
 // Tampilkan saldo koin di halaman
 function renderReferralBalance() {
   select('#ref-balance').textContent = formatNumber(getCoins());

@@ -1,11 +1,3 @@
-// ============================================================
-// akun.js - halaman Akun (akun.html)
-//
-// DEMO tanpa server: email apa pun asal @gmail.com diterima, password bebas.
-// Data akun disimpan di localStorage:
-//   'kg-users' = semua akun yang pernah dibuat   'kg-user' = akun yang sedang masuk
-// ============================================================
-
 let authMode = 'login';   // 'login' atau 'register'
 
 // Status pesanan untuk tampilan riwayat

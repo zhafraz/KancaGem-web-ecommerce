@@ -1,17 +1,3 @@
-// ============================================================
-// topup.js - halaman Top Up (topup.html?game=<slug>)
-//
-// Alurnya:
-//   1. Isi ID akun  -> nickname dicek (simulasi)
-//   2. Pilih nominal
-//   3. Pilih metode bayar
-//   4. Ringkasan di kanan dihitung ulang setiap ada perubahan
-//   5. Klik BAYAR -> pesanan disimpan di localStorage -> pindah ke invoice.html
-//
-// Semua pilihan pengguna disimpan di satu objek: topupState.
-// Setiap kali topupState berubah, renderAll() menggambar ulang layarnya.
-// ============================================================
-
 // ---------- Data halaman ini ----------
 let game = null;            // game yang dibuka (objek dari GAMES)
 let gameForm = {};          // aturan form akun game ini (GAME_FORMS)
@@ -378,7 +364,7 @@ function renderPayments() {
 
     html += `
       <button type="button" data-pay="${payment.id}" class="${boxClass}">
-        <span class="grid h-10 w-11 shrink-0 place-items-center rounded-md bg-surface font-pixel text-[10px] sm:h-11 sm:w-12">${payment.short}</span>
+        <span class="grid h-10 w-14 shrink-0 place-items-center overflow-hidden rounded-md bg-white font-pixel text-[10px] text-navy sm:h-11 sm:w-16">${paymentLogoHtml(payment)}</span>
         <span class="min-w-0 flex-1">
           <span class="flex flex-wrap items-center gap-2"><b class="text-sm sm:text-[15px]">${payment.name}</b>${badgeHtml}</span>
           <span class="block truncate text-xs text-muted">${payment.desc}</span>

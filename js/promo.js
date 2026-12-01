@@ -1,10 +1,3 @@
-// ============================================================
-// promo.js - halaman Promo & KancaKoin (promo.html)
-//
-// Isi halaman: dompet koin, daftar promo (bisa disaring), tukar koin jadi voucher,
-// voucher milik kamu, riwayat koin, dan daftar level.
-// ============================================================
-
 // Pilihan penyaring daftar promo
 const promoFilter = {
   game: 'all',   // 'all' atau slug game
@@ -145,7 +138,7 @@ function renderPromos() {
     return isActive && matchesGame && matchesKind;
   });
 
-  select('#promo-count').textContent = 'Menampilkan ' + visiblePromos.length + ' Promo Aktif';
+  select('#promo-count').textContent = ' ' + ' ';
 
   if (visiblePromos.length === 0) {
     select('#promo-grid').innerHTML = '<div class="pxl-card col-span-full p-10 text-center text-sm text-muted">Belum ada promo untuk filter ini.</div>';
@@ -273,7 +266,7 @@ function renderMyVouchers() {
       </li>`;
   });
   select('#v-list').innerHTML = html;
-  select('#owned').textContent = 'Voucher muncul otomatis di halaman top up saat checkout (satu voucher per transaksi).';
+  select('#owned').textContent = '';
 }
 
 

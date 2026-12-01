@@ -1,14 +1,3 @@
-// ============================================================
-// utils.js - fungsi pembantu kecil yang dipakai di SEMUA halaman
-// Dimuat paling awal, jadi semua file JS lain boleh memakainya.
-// ============================================================
-
-
-// ---------- Mengambil elemen dari halaman ----------
-
-// Ambil SATU elemen pertama yang cocok dengan selector CSS.
-// Contoh: select('#timer') atau select('.tombol', kotak)
-// Hasilnya null kalau elemen tidak ada.
 function select(selector, parent) {
   if (parent === undefined) {
     parent = document;

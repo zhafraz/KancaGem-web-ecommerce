@@ -1,11 +1,3 @@
-// ============================================================
-// reward.js - sistem hadiah: KancaKoin, level member, voucher, referral
-//
-// Angka aturannya (COIN_RATE, LEVELS, VOUCHER_TIERS, dst.) ada di data.js.
-// DEMO: semua data disimpan di localStorage browser. Untuk toko sungguhan,
-// fungsi-fungsi di file ini harus dipindahkan ke server.
-// ============================================================
-
 // Nama "laci" di localStorage tempat data disimpan
 const KEY_COINS = 'kg-coins';          // saldo koin sekarang
 const KEY_LIFETIME = 'kg-lifetime';    // total koin yang pernah didapat (untuk level)

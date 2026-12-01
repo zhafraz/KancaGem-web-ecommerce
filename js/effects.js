@@ -1,9 +1,3 @@
-// ============================================================
-// effects.js - hiasan visual: latar bergerak & popup "pembelian terakhir"
-// Semua efek ini hanya hiasan, halaman tetap berfungsi tanpa file ini.
-// ============================================================
-
-
 // ---------- Popup pembelian terakhir (hanya beranda & katalog) ----------
 function startPurchaseToast() {
   if (currentPage !== 'index.html' && currentPage !== 'katalog.html') {

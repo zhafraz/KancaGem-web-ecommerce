@@ -1,15 +1,3 @@
-// ============================================================
-// alat.js - Alat Pemain (alat.html): 5 kalkulator
-//   winrate, K/D & booyah, spin & event, nominal, langganan
-//
-// Cara menambah kalkulator baru: tambahkan satu objek di TOOLS.
-// Setiap kalkulator punya:
-//   title, description -> teks di halaman
-//   fields             -> kolom isian (key = nama, value = isi awal)
-//   calculate(values)  -> fungsi yang mengembalikan HTML hasil
-// URL alat.html#kd langsung membuka kalkulator "kd".
-// ============================================================
-
 // Paket langganan Mobile Legends untuk kalkulator langganan
 const SUBSCRIPTION_PASSES = [
   { name: 'Weekly Diamond Pass', price: 28500, days: 7, normalPrice: 32000 },

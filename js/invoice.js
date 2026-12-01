@@ -1,17 +1,4 @@
-// ============================================================
-// invoice.js - halaman Invoice / Cek Pesanan (invoice.html?id=KG-XXXXXXXX)
-//
-// Halaman ini punya 3 tampilan:
-//   1. view-empty : tidak ada kode / kode tidak ditemukan -> form lacak + riwayat
-//   2. view-order : detail invoice (QRIS, timer 15 menit, ringkasan)
-//   3. pay-overlay: layar penuh "memproses" lalu "berhasil" (muncul di atas halaman)
-//
-// Status sebuah pesanan:
-//   pending     -> menunggu dibayar        processing -> sedang diproses
-//   success     -> berhasil                (expired = pending yang waktunya habis)
-// ============================================================
 
-// Kode pesanan dari alamat halaman (huruf besar, tanpa tanda #)
 const orderIdFromUrl = normalizeOrderCode(new URLSearchParams(location.search).get('id') || '');
 
 let expiryHandled = false;     // sudah menangani pesanan yang kedaluwarsa?

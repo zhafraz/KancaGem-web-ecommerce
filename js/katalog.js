@@ -1,13 +1,3 @@
-// ============================================================
-// katalog.js - katalog game, pencarian, slide hero, dan bagian beranda
-// Dipakai oleh index.html (beranda) dan katalog.html (semua game).
-//
-// Cara kerja katalog:
-//   1. catalogState menyimpan pilihan pengguna (kategori & kata kunci).
-//   2. renderCatalog() menyusun ulang HTML kartu game sesuai catalogState.
-//   3. Setiap kali pengguna mengubah pilihan, renderCatalog() dipanggil lagi.
-// ============================================================
-
 // Pilihan pengguna saat ini
 const catalogState = {
   category: 'Semua',   // 'Semua' atau salah satu isi CATEGORIES

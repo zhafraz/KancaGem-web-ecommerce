@@ -1,15 +1,3 @@
-// ============================================================
-// data.js - semua DATA statis KancaGem (game, harga, promo, aturan)
-//
-// Mau menambah game? Tambahkan satu baris di GAMES, lalu
-// letakkan gambarnya di assets/games/<slug>.webp
-// Mau mengubah harga nominal? Cari nama game-nya di PRODUCTS / GAME_PACKS.
-// ============================================================
-
-
-// ---------- Daftar game ----------
-// slug  = nama unik di URL (topup.html?game=<slug>)  | code = kode pendek untuk placeholder
-// price = harga nominal TERMURAH                     | top  = true -> muncul di "SELECT PLAYER"
 const CATEGORIES = ['MOBA', 'Battle Royale & FPS', 'RPG & Anime', 'Casual & Strategi'];
 
 const GAMES = [
@@ -224,12 +212,21 @@ function productsFor(game) {
 // fee: 0   -> semua metode bebas biaya admin
 // wallet   -> true = minta nomor e-wallet dulu (demo: nomor bebas)
 const PAYMENTS = [
-  { id: 'qris', name: 'QRIS (Semua E-Wallet & M-Banking)', short: 'QRIS', desc: '', fee: 0, badge: 'TERCEPAT' },
-  { id: 'gopay', name: 'GoPay Wallet Direct', short: 'GOPAY', desc: '', fee: 0, wallet: true },
-  { id: 'dana', name: 'DANA Dompet Digital', short: 'DANA', desc: '', fee: 0, wallet: true },
-  { id: 'ovo', name: 'OVO', short: 'OVO', desc: '', fee: 0, wallet: true },
-  { id: 'shopeepay', name: 'ShopeePay', short: 'SPAY', desc: '', fee: 0, wallet: true },
+  { id: 'qris', logo: 'assets/payments/qris.png', name: 'QRIS (Semua E-Wallet & M-Banking)', short: 'QRIS', desc: '', fee: 0, badge: 'TERCEPAT' },
+  { id: 'gopay', logo: 'assets/payments/gopay.png', name: 'GoPay Wallet Direct', short: 'GOPAY', desc: '', fee: 0, wallet: true },
+  { id: 'dana', logo: 'assets/payments/dana.png', name: 'DANA Dompet Digital', short: 'DANA', desc: '', fee: 0, wallet: true },
+  { id: 'ovo', logo: 'assets/payments/ovo.png', name: 'OVO', short: 'OVO', desc: '', fee: 0, wallet: true },
+  { id: 'shopeepay', logo: 'assets/payments/shopeepay.png', name: 'ShopeePay', short: 'SPAY', desc: '', fee: 0, wallet: true },
 ];
+
+// Logo metode bayar. Taruh file gambarnya di assets/payments/ (nama file = kolom "logo" di PAYMENTS).
+// Kalau file belum ada, otomatis tampil tulisan singkat (contoh: GOPAY).
+function paymentLogoHtml(payment) {
+  return '<img src="' + payment.logo + '" alt="' + payment.name + '" loading="lazy"'
+    + ' data-fallback="' + payment.short + '"'
+    + ' class="h-full w-full object-contain p-1" style="image-rendering:auto"'
+    + ' onerror="this.replaceWith(this.dataset.fallback)" />';
+}
 
 // Nama acak untuk simulasi "cek nickname"
 const NICKNAMES = ['KancaGamer_ID', 'PixelHunter', 'NovaStriker', 'ArcadeKing', 'LunaBlade', 'CyberRonin', 'MochiSquad', 'BitWarrior'];

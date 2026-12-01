@@ -1,13 +1,3 @@
-// ============================================================
-// bantuan.js - Pusat Bantuan (bantuan.html)
-//
-// Mau menambah atau mengubah pertanyaan? Edit daftar FAQ di bawah.
-// Setiap pertanyaan punya:
-//   category = kelompok (jadi tombol penyaring)
-//   question = pertanyaannya
-//   answer   = jawabannya (boleh memakai tag HTML seperti <b> dan <a>)
-// ============================================================
-
 const FAQ = [
   // ----- Pembayaran -----
   {
