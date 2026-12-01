@@ -212,11 +212,11 @@ function productsFor(game) {
 // fee: 0   -> semua metode bebas biaya admin
 // wallet   -> true = minta nomor e-wallet dulu (demo: nomor bebas)
 const PAYMENTS = [
-  { id: 'qris', logo: 'assets/payments/qris.png', name: 'QRIS (Semua E-Wallet & M-Banking)', short: 'QRIS', desc: '', fee: 0, badge: 'TERCEPAT' },
-  { id: 'gopay', logo: 'assets/payments/gopay.png', name: 'GoPay Wallet Direct', short: 'GOPAY', desc: '', fee: 0, wallet: true },
-  { id: 'dana', logo: 'assets/payments/dana.png', name: 'DANA Dompet Digital', short: 'DANA', desc: '', fee: 0, wallet: true },
-  { id: 'ovo', logo: 'assets/payments/ovo.png', name: 'OVO', short: 'OVO', desc: '', fee: 0, wallet: true },
-  { id: 'shopeepay', logo: 'assets/payments/shopeepay.png', name: 'ShopeePay', short: 'SPAY', desc: '', fee: 0, wallet: true },
+  { id: 'qris', logo: 'assets/payments/qriss.png', name: 'QRIS (Semua E-Wallet & M-Banking)', short: 'QRIS', desc: '', fee: 0, badge: 'TERCEPAT' },
+  { id: 'gopay', logo: 'assets/payments/gopay.jpg', name: 'GoPay Wallet Direct', short: 'GOPAY', desc: '', fee: 0, wallet: true },
+  { id: 'dana', logo: 'assets/payments/dana.jpg', name: 'DANA Dompet Digital', short: 'DANA', desc: '', fee: 0, wallet: true },
+  { id: 'ovo', logo: 'assets/payments/ovo.jpg', name: 'OVO', short: 'OVO', desc: '', fee: 0, wallet: true },
+  { id: 'shopeepay', logo: 'assets/payments/spay.jpg', name: 'ShopeePay', short: 'SPAY', desc: '', fee: 0, wallet: true },
 ];
 
 // Logo metode bayar. Taruh file gambarnya di assets/payments/ (nama file = kolom "logo" di PAYMENTS).
