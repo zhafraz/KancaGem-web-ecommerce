@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#011638" />
-  <link rel="icon" type="image/svg+xml" href="assets/logo/favicon.svg" />
+  <link rel="icon" type="image/png" href="assets/logo/favicon.png" />
   <title>Promo & KancaKoin - KancaGem</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -16,7 +16,7 @@
 <body class="font-sans">
   <div id="site-header"></div>
 
-  <main class="mx-auto max-w-[1320px] px-5 py-10 sm:px-10">
+  <main class="mx-auto max-w-page px-5 py-10 sm:px-10">
     <nav class="text-center font-pixel text-[10px] text-muted"><a href="index.html" class="hover:text-ink">← Beranda</a> / <b class="text-ink">Promo &amp; KancaKoin</b></nav>
 
     <!-- Hero + dompet -->
@@ -100,9 +100,12 @@
 
   <div id="site-footer"></div>
 
+  <!-- Urutan JS: pembantu -> data -> reward -> kerangka -> efek -> file khusus halaman -->
+  <script src="js/utils.js"></script>
   <script src="js/data.js"></script>
   <script src="js/reward.js"></script>
   <script src="js/main.js"></script>
+  <script src="js/effects.js"></script>
   <script src="js/promo.js"></script>
 </body>
 </html>

@@ -1,0 +1,24 @@
+# Firebase (cache deploy & log lokal)
+.firebase/
+firebase-debug.log
+firebase-debug.*.log
+.runtimeconfig.json
+
+# Dependensi & build
+node_modules/
+dist/
+.cache/
+
+# Sistem operasi & editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+
+# Berkas lokal / rahasia
+.env
+.env.*
+*.log
+*.local

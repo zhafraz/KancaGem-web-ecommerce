@@ -34,22 +34,40 @@ Website top up game bertema pixel/arcade. Pembeli memasukkan ID game, memilih no
 KancaGem-web-ecommerce/
 ├── index.html, katalog.html, topup.html, invoice.html,
 │   promo.html, alat.html, akun.html, referral.html, tentang.html, bantuan.html
-├── css/custom.css          # PALET warna (CSS variable), zona navy & royal, tipografi, aturan mobile
+├── css/custom.css          # PALET warna (CSS variable), komponen, aturan mobile, animasi (diberi nomor bagian 1-6)
 ├── js/
-│   ├── tailwind-config.js  # token warna & font Tailwind, penerapan tema awal
+│   ├── tailwind-config.js  # token Tailwind: warna, font, bayangan pixel (shadow-pixel), lebar halaman (max-w-page)
+│   ├── utils.js            # fungsi pembantu: select, escapeHtml, readStorage, rupiah, formatDate, copyText
 │   ├── data.js             # data game, produk, pembayaran, promo; BRAND (logo); aturan reward (COIN_RATE, LEVELS, VOUCHER_TIERS)
-│   ├── reward.js           # mesin reward: koin, level, voucher, riwayat (objek `Reward`)
-│   ├── main.js             # header, footer, menu bawah (mobile), tema, katalog, pencarian
+│   ├── reward.js           # sistem reward: getCoins, addCoins, getLevel, redeemVoucher, claimReferralCode, dst.
+│   ├── main.js             # kerangka semua halaman: ikon, header, menu, footer, menu bawah (ponsel), tombol WhatsApp
+│   ├── effects.js          # hiasan: latar bergerak & popup pembelian terakhir
+│   ├── katalog.js          # katalog game, pencarian, slide hero (index.html dan katalog.html)
 │   ├── topup.js            # logika halaman top up
 │   ├── invoice.js          # logika invoice, QR simulasi, timer, layar memproses & berhasil
 │   ├── promo.js            # dompet koin, filter promo, tukar voucher
 │   ├── alat.js             # kalkulator alat pemain
 │   ├── akun.js             # akun, riwayat, kode referral
-│   └── referral.js         # halaman referral (tanpa login)
+│   ├── referral.js         # halaman referral (tanpa login)
+│   └── bantuan.js          # daftar FAQ + pencarian
 └── assets/
     ├── logo/               # logo-mark.svg (placeholder, GANTI dengan logomu) + favicon.svg
     └── games/, icons/, payments/   # masih kosong, menunggu gambar
 ```
+
+## Panduan membaca kode (untuk pemula)
+
+Kode ditulis supaya mudah diikuti. Kebiasaan yang dipakai di semua file JS:
+
+- **Satu file = satu tugas.** Judul di bagian atas tiap file menjelaskan isinya. Urutan file JS di setiap halaman: `utils.js` → `data.js` → `reward.js` → `main.js` → `effects.js` → file khusus halaman (contoh `topup.js`).
+- **Fungsi biasa dengan nama jelas**, ditulis `function namaFungsi() { ... }`. Nama diawali kata kerja: `renderSummary`, `getTotalDiscount`, `placeOrder`.
+- **`if / else` dan perulangan biasa**, bukan rantai ternary atau trik satu baris. Satu baris = satu langkah.
+- **Nama variabel lengkap** (`order`, `payment`, `discount`), bukan satu huruf.
+- **Komentar bahasa Indonesia** menjelaskan "kenapa", bukan hanya "apa".
+- **Satu objek status per halaman** (contoh `topupState` di `topup.js`). Setiap kali berubah, fungsi `renderAll()` menggambar ulang layar.
+- **Teks dari pengguna** selalu lewat `escapeHtml()` sebelum dimasukkan ke `innerHTML`.
+
+Tailwind: kelas dipakai langsung di HTML. Kelas yang diulang-ulang dipersingkat lewat `js/tailwind-config.js` (`shadow-pixel`, `max-w-page`, `bg-kanca-lime`) atau diberi nama di bagian atas file JS (contoh `ITEM_SELECTED_CLASS`). CSS di luar Tailwind ada di `css/custom.css` dengan nomor bagian di judulnya.
 
 ## Cara mengubah isi
 
@@ -57,7 +75,7 @@ KancaGem-web-ecommerce/
 - **Nominal & nama aset top up:** `PRODUCTS` (Mobile Legends, Free Fire, Free Fire Max) dan `GAME_PACKS` (semua game lain: nama aset seperti Robux, VP, UC, Genesis Crystals + daftar jumlah & harga) di `js/data.js`. Harga paket pertama sebaiknya sama dengan `price` game di `GAMES`.
 - **Form akun per game** (Zone ID, pilihan server): `GAME_FORMS` di `js/data.js`.
 - **Metode bayar dan biaya admin:** `PAYMENTS` di `js/data.js`.
-- **Promo:** `PROMOS` di `js/data.js`. Tanggal berakhir dibuat relatif (`inDays`) supaya demo selalu aktif; ganti dengan tanggal asli saat produksi.
+- **Promo:** `PROMOS` di `js/data.js`. Tanggal berakhir dibuat relatif (`daysFromNow`) supaya demo selalu aktif; ganti dengan tanggal asli saat produksi.
 
 ## Kode promo (demo)
 
@@ -76,7 +94,7 @@ Semua angka ada di `js/data.js`, logikanya di `js/reward.js`.
 
 | Aturan | Nilai |
 | --- | --- |
-| Dapat koin | 1 koin per Rp 900 total bayar, **hanya setelah pembayaran berhasil** (sekali per pesanan) |
+| Dapat koin | 1 koin per Rp 500 total bayar (`COIN_RATE`), **hanya setelah pembayaran berhasil** (sekali per pesanan) |
 | Bonus level | Koin dasar x (1 + bonus). Level 1 ROOKIE +0%, Level 2 PLAYER +15% (butuh 300 koin didapat), Level 3 LEGEND +30% (1.000 koin didapat) |
 | Level dihitung dari | Total koin yang pernah **didapat** dari transaksi, bukan saldo, jadi tidak turun saat koin ditukar |
 | Bonus promo | Kode seperti `WUWAPOWER` menambah koin apa adanya (tidak ikut dikali bonus level) |
@@ -92,7 +110,7 @@ Semua metode **free admin**. ID game bebas (nickname dibuat otomatis).
 - **E-wallet (GoPay/DANA/OVO/ShopeePay):** pilih nominal → pilih metode → isi nomor e-wallet (bebas) → `invoice.html` langsung masuk **layar memproses** → **layar berhasil**.
 - **QRIS:** `invoice.html` menampilkan QR (status **menunggu**) → tombol "Cek Status Pembayaran" → layar memproses → layar berhasil.
 
-Layar memproses 4 tahap (±5 detik; kalau halaman dimuat ulang, lanjut dari tahap terakhir), layar berhasil berisi struk, hadiah koin, level, target voucher; invoice lalu berstatus **sukses**.
+Layar memproses 4 tahap (tepat 5 detik, lalu otomatis berhasil; kalau halaman dimuat ulang, lanjut dari tahap terakhir), layar berhasil berisi struk, hadiah koin, level, target voucher; invoice lalu berstatus **sukses**.
 
 ## Aturan lain
 

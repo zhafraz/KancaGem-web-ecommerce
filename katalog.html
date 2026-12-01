@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#011638" />
-  <link rel="icon" type="image/svg+xml" href="assets/logo/favicon.svg" />
+  <link rel="icon" type="image/png" href="assets/logo/favicon.png" />
   <title>Semua Game - KancaGem</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -13,10 +13,10 @@
   <script src="js/tailwind-config.js"></script>
   <link rel="stylesheet" href="css/custom.css" />
 </head>
-<body class="font-sans">
+<body class="font-sans" data-full-catalog>
   <div id="site-header"></div>
 
-  <main class="mx-auto max-w-[1320px] px-5 py-10 sm:px-10">
+  <main class="mx-auto max-w-page px-5 py-10 sm:px-10">
     <nav class="text-center font-pixel text-[10px] text-muted"><a href="index.html" class="hover:text-ink">← Beranda</a> / <b class="text-ink">Semua Game</b></nav>
     <h1 class="mt-6 text-center font-ps text-base leading-relaxed sm:text-2xl">SEMUA GAME</h1>
     <label class="mx-auto mt-6 flex h-12 max-w-2xl items-center gap-2 rounded border-2 border-kanca-teal bg-sub px-4 text-muted">
@@ -27,10 +27,13 @@
     <div id="catalog" class="mt-6"></div>
   </main>
   <div id="site-footer"></div>
-  <script>window.FULL_CATALOG = true;</script>
+  <!-- Urutan JS: pembantu -> data -> reward -> kerangka -> efek -> file khusus halaman -->
+  <script src="js/utils.js"></script>
   <script src="js/data.js"></script>
   <script src="js/reward.js"></script>
   <script src="js/main.js"></script>
+  <script src="js/effects.js"></script>
+  <script src="js/katalog.js"></script>
 
 </body>
 </html>

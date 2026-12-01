@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#011638" />
-  <link rel="icon" type="image/svg+xml" href="assets/logo/favicon.svg" />
+  <link rel="icon" type="image/png" href="assets/logo/favicon.png" />
   <title>Cek Pesanan - KancaGem</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -16,7 +16,7 @@
 <body class="font-sans">
   <div id="site-header"></div>
 
-  <main class="mx-auto max-w-[1320px] px-5 py-10 sm:px-10">
+  <main class="mx-auto max-w-page px-5 py-10 sm:px-10">
     <!-- Tanpa kode / kode tidak ditemukan -->
     <section id="view-empty" class="hidden">
       <nav class="text-center font-pixel text-[10px] text-muted"><a href="index.html" class="hover:text-ink">← Beranda</a> / <b class="text-ink">Cek Pesanan</b></nav>
@@ -84,7 +84,7 @@
 
           <section class="rounded-xl border-2 border-kanca-green/40 bg-kanca-green/10 p-4 text-[13px]">
             <p class="font-pixel text-[12px] text-kanca-green">GARANSI PENGIRIMAN 10-15 MENIT</p>
-            <p class="mt-1 text-muted">Item akan otomatis dikirim ke akun Anda begitu sistem menerima konfirmasi pembayaran. Jika item gagal diproses karena gangguan server, saldo 100% kembali ke KancaKoin Anda.</p>
+            
           </section>
         </div>
 
@@ -98,12 +98,12 @@
             <div class="mt-4 space-y-2 border-t border-line pt-4 text-[13px]" id="money"></div>
             <div id="coin-box" class="mt-4 rounded-lg border border-kanca-coral/60 bg-kanca-coral/10 p-3 text-xs"></div>
             <button id="check-btn" type="button" class="btn-pixel mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-kanca-coral font-pixel text-[12px] font-bold text-navy disabled:cursor-not-allowed disabled:opacity-50">CEK STATUS PEMBAYARAN ⟳</button>
-            <p id="check-note" class="mt-2 text-center text-[11px] text-muted">Mode simulasi: tombol ini menganggap pembayaran QRIS sudah diterima.</p>
-            <a id="wa-btn" href="https://wa.me/" target="_blank" rel="noopener" class="mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-line bg-surface text-[13px] font-semibold hover:bg-sub">💬 Butuh Bantuan? Chat CS WhatsApp</a>
+            
+            <a id="wa-btn" href="https://wa.me/" target="_blank" rel="noopener" class="mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-line bg-surface text-[13px] font-semibold hover:bg-sub">Butuh Bantuan? Chat CS WhatsApp</a>
           </section>
 
           <section class="pxl-card p-5">
-            <h3 class="font-pixel text-[11px]">🔍 LACAK INVOICE LAIN</h3>
+            <h3 class="font-pixel text-[11px]">LACAK INVOICE LAIN</h3>
             <p class="mt-2 text-xs text-muted">Memeriksa status pesanan sebelumnya? Masukkan kode invoice di sini:</p>
             <form class="track-form mt-3 flex gap-2">
               <input class="track-input h-10 min-w-0 flex-1 rounded-lg border-2 border-line bg-sub px-3 font-mono text-[11px] uppercase outline-none focus:border-kanca-coral" placeholder="KG-XXXXXXXX" autocomplete="off" />
@@ -120,9 +120,12 @@
 
   <div id="site-footer"></div>
 
+  <!-- Urutan JS: pembantu -> data -> reward -> kerangka -> efek -> file khusus halaman -->
+  <script src="js/utils.js"></script>
   <script src="js/data.js"></script>
   <script src="js/reward.js"></script>
   <script src="js/main.js"></script>
+  <script src="js/effects.js"></script>
   <script src="js/invoice.js"></script>
 </body>
 </html>
