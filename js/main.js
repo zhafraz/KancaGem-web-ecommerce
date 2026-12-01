@@ -262,6 +262,18 @@ function buildFooterColumn(title, links) {
     + '<ul class="space-y-4 text-[14px]">' + items + '</ul></div>';
 }
 
+// Lencana metode bayar: logo kecil + nama. Kalau id kosong / tidak ada logonya, hanya nama.
+function buildPaymentChip(label, paymentId, chipClass) {
+  const payment = PAYMENTS.find(function (item) {
+    return item.id === paymentId;
+  });
+  let logoHtml = '';
+  if (payment) {
+    logoHtml = '<span class="grid h-5 w-5 shrink-0 place-items-center overflow-hidden rounded bg-white text-[8px] text-navy">' + paymentLogoHtml(payment) + '</span>';
+  }
+  return '<span class="inline-flex items-center gap-2 ' + chipClass + '">' + logoHtml + label + '</span>';
+}
+
 function renderFooter() {
   const container = select('#site-footer');
   if (container === null) {
@@ -296,8 +308,15 @@ function renderFooter() {
   ]);
 
   let paymentBadges = '';
-  ['QRIS', 'DANA', 'GoPay', 'OVO', 'ShopeePay', 'M-banking'].forEach(function (name) {
-    paymentBadges += '<span class="rounded border-2 border-line bg-sub px-3 py-1.5 text-[13px] font-bold shadow-pixel">' + name + '</span>';
+  [
+    { label: 'QRIS', id: 'qris' },
+    { label: 'DANA', id: 'dana' },
+    { label: 'GoPay', id: 'gopay' },
+    { label: 'OVO', id: 'ovo' },
+    { label: 'ShopeePay', id: 'shopeepay' },
+    { label: 'M-banking', id: '' },
+  ].forEach(function (item) {
+    paymentBadges += buildPaymentChip(item.label, item.id, 'rounded border-2 border-line bg-sub px-3 py-1.5 text-[13px] font-bold shadow-pixel');
   });
 
   container.innerHTML = `

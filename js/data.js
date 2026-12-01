@@ -207,24 +207,24 @@ function productsFor(game) {
   return result;
 }
 
-
-// ---------- Metode pembayaran ----------
-// fee: 0   -> semua metode bebas biaya admin
-// wallet   -> true = minta nomor e-wallet dulu (demo: nomor bebas)
 const PAYMENTS = [
-  { id: 'qris', logo: 'assets/payments/qriss.png', name: 'QRIS (Semua E-Wallet & M-Banking)', short: 'QRIS', desc: '', fee: 0, badge: 'TERCEPAT' },
+  { id: 'qris', logo: 'assets/payments/qriss.png', logoFit: 'contain', name: 'QRIS (Semua E-Wallet & M-Banking)', short: 'QRIS', desc: '', fee: 0, badge: 'TERCEPAT' },
   { id: 'gopay', logo: 'assets/payments/gopay.jpg', name: 'GoPay Wallet Direct', short: 'GOPAY', desc: '', fee: 0, wallet: true },
   { id: 'dana', logo: 'assets/payments/dana.jpg', name: 'DANA Dompet Digital', short: 'DANA', desc: '', fee: 0, wallet: true },
   { id: 'ovo', logo: 'assets/payments/ovo.jpg', name: 'OVO', short: 'OVO', desc: '', fee: 0, wallet: true },
   { id: 'shopeepay', logo: 'assets/payments/spay.jpg', name: 'ShopeePay', short: 'SPAY', desc: '', fee: 0, wallet: true },
 ];
 
-// Logo metode bayar. Taruh file gambarnya di assets/payments/ (nama file = kolom "logo" di PAYMENTS).
-// Kalau file belum ada, otomatis tampil tulisan singkat (contoh: GOPAY).
+// logoFit: 'cover' (bawaan) untuk ikon aplikasi persegi yang memenuhi kotak,
+// 'contain' untuk logo bertulisan / latar transparan yang harus tampil utuh.
 function paymentLogoHtml(payment) {
+  let fitClass = 'object-cover';
+  if (payment.logoFit === 'contain') {
+    fitClass = 'object-contain p-1';
+  }
   return '<img src="' + payment.logo + '" alt="' + payment.name + '" loading="lazy"'
     + ' data-fallback="' + payment.short + '"'
-    + ' class="h-full w-full object-contain p-1" style="image-rendering:auto"'
+    + ' class="h-full w-full ' + fitClass + '" style="image-rendering:auto"'
     + ' onerror="this.replaceWith(this.dataset.fallback)" />';
 }
 

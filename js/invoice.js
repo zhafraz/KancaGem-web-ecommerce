@@ -167,8 +167,17 @@ function showOrderView(order) {
   }
 
   let acceptedHtml = '';
-  ['QRIS', 'GoPay', 'DANA', 'OVO', 'ShopeePay', 'BCA', "Livin' Mandiri", 'BRImo'].forEach(function (name) {
-    acceptedHtml += '<span class="rounded border border-line bg-surface px-2 py-1 font-pixel text-[10px]">' + name + '</span>';
+  [
+    { label: 'QRIS', id: 'qris' },
+    { label: 'GoPay', id: 'gopay' },
+    { label: 'DANA', id: 'dana' },
+    { label: 'OVO', id: 'ovo' },
+    { label: 'ShopeePay', id: 'shopeepay' },
+    { label: 'BCA', id: '' },
+    { label: "Livin' Mandiri", id: '' },
+    { label: 'BRImo', id: '' },
+  ].forEach(function (item) {
+    acceptedHtml += buildPaymentChip(item.label, item.id, 'rounded border border-line bg-surface px-2 py-1 font-pixel text-[10px]');
   });
   select('#accepts').innerHTML = acceptedHtml;
 

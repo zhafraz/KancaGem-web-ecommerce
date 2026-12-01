@@ -364,7 +364,7 @@ function renderPayments() {
 
     html += `
       <button type="button" data-pay="${payment.id}" class="${boxClass}">
-        <span class="grid h-10 w-14 shrink-0 place-items-center overflow-hidden rounded-md bg-white font-pixel text-[10px] text-navy sm:h-11 sm:w-16">${paymentLogoHtml(payment)}</span>
+        <span class="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-lg border border-line bg-white font-pixel text-[10px] text-navy sm:h-14 sm:w-14">${paymentLogoHtml(payment)}</span>
         <span class="min-w-0 flex-1">
           <span class="flex flex-wrap items-center gap-2"><b class="text-sm sm:text-[15px]">${payment.name}</b>${badgeHtml}</span>
           <span class="block truncate text-xs text-muted">${payment.desc}</span>
