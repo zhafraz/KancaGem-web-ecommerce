@@ -1,28 +1,26 @@
-// ---------- Data halaman ini ----------
-let game = null;            // game yang dibuka (objek dari GAMES)
-let gameForm = {};          // aturan form akun game ini (GAME_FORMS)
-let products = {};          // { 'Nama Tab': [item, item, ...] }
-let tabNames = [];          // daftar nama tab nominal
-let gameTitle = '';         // nama panjang untuk judul halaman
+// --- State Halaman ---
+let game = null;
+let gameForm = {};
+let products = {};
+let tabNames = [];
+let gameTitle = '';
 
-let uidInput = null;        // kolom User ID
-let zoneInput = null;       // kolom Zone ID / Server (bisa null kalau game tidak butuh)
+let uidInput = null;
+let zoneInput = null;
 
-// Pilihan pengguna saat ini
 const topupState = {
-  tab: '',            // tab nominal yang terbuka
-  item: null,         // nominal yang dipilih (objek item) atau null
-  payId: 'qris',      // id metode bayar yang dipilih
-  promoCode: '',      // kode promo yang sedang dipakai ('' = tidak ada)
-  voucherId: '',      // id voucher yang dipilih ('' = tidak ada)
-  verified: false,    // apakah ID akun sudah "terverifikasi"
-  nickname: '',       // nickname hasil verifikasi
-  phone: '',          // nomor e-wallet (untuk GoPay, DANA, OVO, ShopeePay)
-  checkCounter: 0,    // penanda agar hasil cek lama tidak menimpa hasil cek baru
+  tab: '',
+  item: null,
+  payId: 'qris',
+  promoCode: '',
+  voucherId: '',
+  verified: false,
+  nickname: '',
+  phone: '',
+  checkCounter: 0,
 };
 
-
-// ---------- Kelas Tailwind yang dipakai berulang ----------
+// --- Kelas UI ---
 const ZONE_FIELD_CLASS = 'mt-2 h-11 w-full rounded-lg border-2 border-line bg-sub px-3 font-mono text-[12px] outline-none focus:border-kanca-coral';
 
 const ITEM_BASE_CLASS = 'relative rounded-lg border-2 p-3 text-left transition';
@@ -44,17 +42,13 @@ const VERIFY_STATE_CLASS = {
 const PROMO_OK_CLASS = 'mt-1.5 flex justify-between rounded bg-kanca-coral/30 px-3 py-1.5 font-pixel text-[10px]';
 const PROMO_ERROR_CLASS = 'mt-1.5 rounded bg-kanca-red/10 px-3 py-1.5 font-pixel text-[10px] text-kanca-red';
 
-
-// ---------- Fungsi pembantu perhitungan ----------
-
-// Cari metode pembayaran berdasarkan id-nya
+// --- Perhitungan Harga & Diskon ---
 function findPayment(paymentId) {
   return PAYMENTS.find(function (payment) {
     return payment.id === paymentId;
   });
 }
 
-// Hasil pengecekan kode promo untuk nominal yang dipilih (null kalau belum ada kode / item)
 function getPromoResult() {
   if (topupState.promoCode === '' || topupState.item === null) {
     return null;
@@ -62,7 +56,6 @@ function getPromoResult() {
   return calcPromo(topupState.promoCode, game.slug, topupState.item.price);
 }
 
-// Potongan harga dari kode promo (0 kalau tidak ada / tidak valid)
 function getPromoDiscount() {
   const result = getPromoResult();
   if (result !== null && result.ok) {
@@ -71,7 +64,6 @@ function getPromoDiscount() {
   return 0;
 }
 
-// Koin bonus dari kode promo
 function getPromoBonusCoin() {
   const result = getPromoResult();
   if (result !== null && result.ok) {
@@ -80,7 +72,6 @@ function getPromoBonusCoin() {
   return 0;
 }
 
-// Potongan dari voucher yang dipilih. Voucher hanya berlaku kalau harga >= minimal transaksinya.
 function getVoucherDiscount() {
   const voucher = getVouchers().find(function (item) {
     return item.id === topupState.voucherId;
@@ -94,7 +85,6 @@ function getVoucherDiscount() {
   return voucher.amount;
 }
 
-// Total potongan (promo + voucher), tidak boleh melebihi harga barang
 function getTotalDiscount() {
   if (topupState.item === null) {
     return 0;
@@ -103,16 +93,14 @@ function getTotalDiscount() {
   return Math.min(topupState.item.price, discount);
 }
 
-// Format angka bertanda: -152 -> "-Rp 152"
 function formatSignedRupiah(number) {
   if (number < 0) {
     return '-' + rupiah(Math.abs(number));
   }
-  return rupiah(Math.abs(number)); // Math.abs juga mengubah "-0" menjadi "0"
+  return rupiah(Math.abs(number));
 }
 
-
-// ---------- Bagian atas halaman: judul & breadcrumb ----------
+// --- Header Game ---
 function buildInfoBadge(icon, colorClass, text) {
   return `
     <span class="flex min-h-[52px] flex-1 items-center justify-center gap-3 rounded-md border-2 border-line bg-sub px-4 py-2 font-pixel text-[13px] font-semibold tracking-wide shadow-pixel sm:flex-none">
@@ -144,18 +132,14 @@ function renderGameHeader() {
 }
 
 
-// ---------- Tahap 1: data akun ----------
-
-// Membuat kolom Zone ID / pilihan Server sesuai aturan game
+// --- Tahap 1: Data Akun ---
 function setupAccountFields() {
   const wrapper = select('#zone-wrap');
 
   if (gameForm.zone) {
-    // Game dengan Zone ID (contoh: Mobile Legends)
     wrapper.innerHTML = '<label for="zone" class="font-pixel text-[10px] text-muted">SERVER / ZONE ID</label>'
       + '<input id="zone" maxlength="10" autocomplete="off" placeholder="Bebas, contoh: ' + (gameForm.zoneHint || '2024') + '" class="' + ZONE_FIELD_CLASS + '" />';
   } else if (gameForm.server) {
-    // Game dengan pilihan server (contoh: Genshin Impact)
     let options = '';
     gameForm.server.forEach(function (serverName) {
       options += '<option>' + serverName + '</option>';
@@ -163,19 +147,17 @@ function setupAccountFields() {
     wrapper.innerHTML = '<label for="zone" class="font-pixel text-[10px] text-muted">SERVER</label>'
       + '<select id="zone" class="' + ZONE_FIELD_CLASS + '">' + options + '</select>';
   } else {
-    // Game yang hanya butuh User ID: hapus kolom kedua
     wrapper.remove();
     select('#account-fields').classList.remove('sm:grid-cols-[1.5fr_1fr]');
   }
 
   uidInput = select('#uid');
-  zoneInput = select('#zone'); // null kalau kolomnya dihapus
+  zoneInput = select('#zone');
 
   if (gameForm.zone) {
     select('#hint').textContent = '';
     select('#help-1').textContent = 'Pastikan User ID dan Zone ID sudah tepat sesuai di aplikasi.';
   } else {
-    // select('#hint').textContent = '*Mode demo: isi ID game bebas, nama akun tetap muncul otomatis.';
     select('#help-1').textContent = 'Pastikan User ID sudah tepat sesuai di aplikasi.';
   }
 
@@ -185,14 +167,12 @@ function setupAccountFields() {
   }
 }
 
-// Menampilkan kotak status verifikasi. kind: 'idle' | 'busy' | 'ok' | 'err'
 function showVerifyMessage(kind, html) {
   const box = select('#verify');
   box.className = VERIFY_BASE_CLASS + VERIFY_STATE_CLASS[kind];
   box.innerHTML = html;
 }
 
-// Dipanggil setiap kali ID / Zone / Server berubah
 function checkAccount() {
   const userId = uidInput.value.trim();
   let zoneValue = '';
@@ -210,13 +190,11 @@ function checkAccount() {
   } else {
     showVerifyMessage('busy', 'Memeriksa akun…');
 
-    // Simulasi menunggu server selama 0,6 detik
     setTimeout(function () {
       if (thisCheck !== topupState.checkCounter) {
-        return; // pengguna sudah mengetik lagi, abaikan hasil lama
+        return; // Abaikan hasil cek lama
       }
 
-      // Nickname dipilih dari daftar, berdasarkan jumlah kode huruf ID
       let sum = 0;
       for (const character of userId) {
         sum = sum + character.charCodeAt(0);
@@ -224,7 +202,6 @@ function checkAccount() {
       topupState.nickname = NICKNAMES[sum % NICKNAMES.length];
       topupState.verified = true;
 
-      // Keterangan di belakang nickname: "(Zone: 2024)" atau "(Asia)"
       let suffix = '';
       if (zoneValue !== '') {
         if (gameForm.zone) {
@@ -241,10 +218,7 @@ function checkAccount() {
   renderAll();
 }
 
-
-// ---------- Tahap 2: nominal ----------
-
-// Warna label kecil di kartu nominal, tergantung isi tag-nya
+// --- Tahap 2: Nominal ---
 function getTagClass(tag) {
   if (tag.startsWith('-')) {
     return 'bg-kanca-coral text-navy';
@@ -298,7 +272,7 @@ function renderItems() {
 
     let oldPrice = '';
     if (item.was) {
-      oldPrice = rupiah(item.was); // harga coret
+      oldPrice = rupiah(item.was);
     }
 
     html += `
@@ -326,9 +300,8 @@ function renderItems() {
 }
 
 
-// ---------- Tahap 3: metode pembayaran ----------
+// --- Tahap 3: Pembayaran ---
 function renderPayments() {
-  // Harga setelah potongan (null kalau belum memilih nominal)
   let priceAfterDiscount = null;
   if (topupState.item !== null) {
     priceAfterDiscount = topupState.item.price - getTotalDiscount();
@@ -386,15 +359,13 @@ function renderPayments() {
 }
 
 
-// ---------- Tahap 4: ringkasan pesanan ----------
-
-// Mengisi kotak "bonus promo" di bawah kolom kode promo
+// --- Tahap 4: Ringkasan ---
 function renderPromoMessage() {
   const box = select('#promo-msg');
   const result = getPromoResult();
 
   if (result === null || !result.ok) {
-    return; // pesan kesalahan ditampilkan oleh tombol PAKAI, bukan di sini
+    return;
   }
 
   let label = '✓ Kode ' + result.promo.code;
@@ -411,7 +382,6 @@ function renderPromoMessage() {
   box.innerHTML = '<span>' + label + '</span><span>' + value + '</span>';
 }
 
-// Mengisi pilihan voucher milik pengguna
 function renderVoucherSelect() {
   const vouchers = getVouchers();
   const wrapper = select('#voucher-wrap');
@@ -421,7 +391,6 @@ function renderVoucherSelect() {
 
   let html = '<option value="">Tanpa voucher</option>';
   vouchers.forEach(function (voucher) {
-    // Voucher tidak bisa dipilih kalau harga belum mencapai minimal transaksi
     let disabled = '';
     if (topupState.item !== null && topupState.item.price < voucher.min) {
       disabled = 'disabled';
@@ -435,7 +404,6 @@ function renderVoucherSelect() {
   });
   dropdown.innerHTML = html;
 
-  // Pertahankan pilihan lama kalau masih sah
   let stillValid = false;
   vouchers.forEach(function (voucher) {
     if (voucher.id === topupState.voucherId && topupState.item !== null && topupState.item.price >= voucher.min) {
@@ -450,11 +418,7 @@ function renderVoucherSelect() {
   topupState.voucherId = dropdown.value;
 }
 
-// Pesan di bawah tombol bayar: apa yang masih kurang
 function getMissingStepMessage(isWalletMissing) {
-  // if (!topupState.verified) {
-  //   return 'Isi ID akun dulu (bebas).';
-  // }
   if (topupState.item === null) {
     return 'Pilih nominal top up dulu.';
   }
@@ -474,7 +438,6 @@ function renderSummary() {
     total = price - discount + payment.fee;
   }
 
-  // Ringkasan data
   let userIdText = '-';
   if (uidInput.value) {
     userIdText = uidInput.value;
@@ -490,7 +453,6 @@ function renderSummary() {
     select('#s-pay').textContent = payment.name;
   }
 
-  // Rincian harga
   select('#s-price').textContent = item ? rupiah(price) : '-';
   select('#s-disc').textContent = formatSignedRupiah(-discount);
   select('#s-fee').textContent = payment.fee ? rupiah(payment.fee) : 'GRATIS';
@@ -498,35 +460,43 @@ function renderSummary() {
   select('#m-total').textContent = rupiah(total);
   select('#m-item').textContent = item ? item.name.toUpperCase() : 'PILIH NOMINAL';
 
-  // Perkiraan KancaKoin
-  const estimate = estimateCoins(total, getPromoBonusCoin());
-  select('#s-coin').textContent = estimate.total;
-  select('#s-balance').textContent = getCoins();
+  const coinEl = select('#s-coin');
+  const balanceEl = select('#s-balance');
+  const coinNoteEl = select('#s-coin-note');
+  if (coinEl !== null || balanceEl !== null || coinNoteEl !== null) {
+    const estimate = estimateCoins(total, getPromoBonusCoin());
+    if (coinEl !== null) {
+      coinEl.textContent = estimate.total;
+    }
+    if (balanceEl !== null) {
+      balanceEl.textContent = getCoins();
+    }
 
-  const noteParts = [];
-  if (estimate.levelBonus) {
-    noteParts.push('bonus Level ' + estimate.level.lv + ' +' + estimate.levelBonus);
+    if (coinNoteEl !== null) {
+      const noteParts = [];
+      if (estimate.levelBonus) {
+        noteParts.push('bonus Level ' + estimate.level.lv + ' +' + estimate.levelBonus);
+      }
+      if (estimate.promoBonus) {
+        noteParts.push('bonus promo +' + estimate.promoBonus);
+      }
+      let coinNote = '';
+      if (noteParts.length > 0) {
+        coinNote = 'Sudah termasuk ' + noteParts.join(' dan ') + '. ';
+      }
+      coinNoteEl.textContent = coinNote + 'Tukar jadi voucher diskon di halaman Promo.';
+    }
   }
-  if (estimate.promoBonus) {
-    noteParts.push('bonus promo +' + estimate.promoBonus);
-  }
-  let coinNote = '';
-  if (noteParts.length > 0) {
-    coinNote = 'Sudah termasuk ' + noteParts.join(' dan ') + '. ';
-  }
-  select('#s-coin-note').textContent = coinNote + 'Tukar jadi voucher diskon di halaman Promo.';
 
   renderPromoMessage();
   renderVoucherSelect();
   select('#promo-btn').textContent = topupState.promoCode ? 'LEPAS' : 'PAKAI';
 
-  // Kolom nomor e-wallet hanya muncul untuk metode e-wallet
   const needsWallet = !!payment.wallet;
   select('#wallet-wrap').classList.toggle('hidden', !needsWallet);
   select('#wallet-label').textContent = 'NOMOR ' + payment.short.replace('SPAY', 'SHOPEEPAY');
   const walletMissing = needsWallet && topupState.phone.length < 1;
 
-  // Tombol bayar aktif kalau semua syarat terpenuhi
   const isReady = topupState.verified && item !== null && !walletMissing;
   select('#pay-btn').disabled = !isReady;
   if (isReady) {
@@ -536,7 +506,6 @@ function renderSummary() {
   }
 }
 
-// Menggambar ulang seluruh halaman sesuai topupState
 function renderAll() {
   renderTabs();
   renderItems();
@@ -544,13 +513,11 @@ function renderAll() {
   renderSummary();
 }
 
-
-// ---------- Kode promo, voucher, nomor e-wallet ----------
+// --- Promo, Voucher & Wallet ---
 function setupPromoControls() {
   select('#promo-btn').addEventListener('click', function () {
     const messageBox = select('#promo-msg');
 
-    // Tombol berfungsi sebagai "LEPAS" kalau promo sedang dipakai
     if (topupState.promoCode !== '') {
       topupState.promoCode = '';
       select('#promo-input').value = '';
@@ -589,7 +556,6 @@ function setupPromoControls() {
     renderAll();
   });
 
-  // Nomor e-wallet hanya boleh angka
   select('#wallet-no').addEventListener('input', function (event) {
     event.target.value = event.target.value.replace(/\D/g, '');
     topupState.phone = event.target.value;
@@ -597,12 +563,9 @@ function setupPromoControls() {
   });
 }
 
-
-// ---------- Bayar ----------
-
-// Membuat kode pesanan acak, contoh: KG-7XK2M9PA
+// --- Checkout ---
 function makeOrderId() {
-  const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // tanpa huruf yang mirip (O/0, I/1)
+  const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // Hindari huruf mirip (O/0, I/1)
   let code = '';
   for (let i = 0; i < 8; i++) {
     code += letters[Math.floor(Math.random() * letters.length)];
@@ -620,13 +583,11 @@ function placeOrder() {
   const total = topupState.item.price - discount + payment.fee;
   const now = Date.now();
 
-  // Voucher dipakai sekali. Kalau pesanan kedaluwarsa, voucher dikembalikan otomatis.
   let voucher = null;
   if (getVoucherDiscount() > 0) {
     voucher = takeVoucher(topupState.voucherId);
   }
 
-  // Daftar promo yang dipakai, contoh: "KANCABONUS + VOUCHER KOIN"
   const promoLabels = [];
   const promoResult = getPromoResult();
   if (promoResult !== null && promoResult.ok) {
@@ -636,8 +597,6 @@ function placeOrder() {
     promoLabels.push('VOUCHER KOIN');
   }
 
-  // E-wallet: pembayaran langsung dianggap diterima (demo) -> invoice langsung "memproses".
-  // QRIS: tampil kode QR dulu, lalu pengguna menekan CEK STATUS PEMBAYARAN.
   let status = 'pending';
   let processingAt = 0;
   if (payment.wallet) {
@@ -676,24 +635,28 @@ function placeOrder() {
     processingAt: processingAt,
     paidAt: processingAt,
     createdAt: now,
-    expiresAt: now + 15 * 60 * 1000, // batas bayar 15 menit
+    expiresAt: now + 15 * 60 * 1000,
   };
 
   const orders = readStorage('kg-orders', {});
   orders[order.id] = order;
-  writeStorage('kg-orders', orders);
+  if (!writeStorage('kg-orders', orders)) {
+    if (voucher !== null) {
+      restoreVoucher(voucher);
+    }
+    select('#pay-hint').textContent = 'Gagal menyimpan pesanan. Pastikan penyimpanan browser (localStorage) aktif dan tidak penuh.';
+    return;
+  }
 
   select('#pay-btn').disabled = true;
   location.href = 'invoice.html?id=' + order.id;
 }
 
-
-// ---------- Mulai ----------
+// --- Init ---
 function startTopupPage() {
   const slug = new URLSearchParams(location.search).get('game') || 'mobile-legends';
   game = findGame(slug);
 
-  // Game tidak ditemukan: tampilkan pesan, hentikan
   if (game === undefined) {
     select('#topup-grid').classList.add('hidden');
     select('#game-head').classList.add('hidden');
@@ -706,7 +669,7 @@ function startTopupPage() {
   products = productsFor(game);
   tabNames = Object.keys(products);
   topupState.tab = tabNames[0];
-  topupState.item = products[topupState.tab][0]; // nominal pertama terpilih sejak awal
+  topupState.item = products[topupState.tab][0];
 
   renderGameHeader();
   setupAccountFields();
@@ -714,7 +677,6 @@ function startTopupPage() {
   select('#pay-btn').addEventListener('click', placeOrder);
   renderAll();
 
-  // Tombol "Pakai Promo" dari halaman promo mengirim ?promo=KODE
   const presetCode = new URLSearchParams(location.search).get('promo');
   if (presetCode) {
     select('#promo-input').value = presetCode.toUpperCase();

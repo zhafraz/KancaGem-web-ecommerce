@@ -1,3 +1,4 @@
+// --- DOM ---
 function select(selector, parent) {
   if (parent === undefined) {
     parent = document;
@@ -5,8 +6,6 @@ function select(selector, parent) {
   return parent.querySelector(selector);
 }
 
-// Ambil SEMUA elemen yang cocok, hasilnya berupa array biasa
-// sehingga bisa langsung dipakai dengan .forEach() atau .map().
 function selectAll(selector, parent) {
   if (parent === undefined) {
     parent = document;
@@ -14,12 +13,7 @@ function selectAll(selector, parent) {
   return Array.from(parent.querySelectorAll(selector));
 }
 
-
-// ---------- Keamanan teks ----------
-
-// Mengubah karakter khusus HTML (< > & " ') jadi aman ditampilkan.
-// WAJIB dipakai untuk teks yang berasal dari pengguna / localStorage
-// sebelum dimasukkan ke innerHTML.
+// --- Keamanan HTML ---
 function escapeHtml(text) {
   const replacements = {
     '&': '&amp;',
@@ -33,10 +27,7 @@ function escapeHtml(text) {
   });
 }
 
-
-// ---------- localStorage (penyimpanan di browser) ----------
-
-// Baca data dari localStorage. Kalau kosong atau rusak, kembalikan "fallback".
+// --- Storage ---
 function readStorage(key, fallback) {
   try {
     const saved = localStorage.getItem(key);
@@ -53,33 +44,24 @@ function readStorage(key, fallback) {
   }
 }
 
-// Simpan data ke localStorage. Mengembalikan true kalau berhasil.
 function writeStorage(key, value) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
     return true;
   } catch (error) {
-    return false; // contoh: mode privat atau penyimpanan penuh
+    return false;
   }
 }
 
-
-// ---------- Format tampilan ----------
-
-// 1500000 -> "1.500.000" (pemisah ribuan gaya Indonesia)
+// --- Format ---
 function formatNumber(number) {
   return Number(number).toLocaleString('id-ID');
 }
 
-// 22500 -> "Rp 22.500"
 function rupiah(number) {
   return 'Rp ' + formatNumber(number);
 }
 
-// Ubah waktu (milidetik) jadi teks tanggal.
-//   formatDate(waktu)           -> "30 Nov 2026"
-//   formatDate(waktu, 'short')  -> "30 Nov"
-//   formatDate(waktu, 'full')   -> "30 Nov 2026, 14.28"
 function formatDate(timestamp, style) {
   const date = new Date(timestamp);
 
@@ -98,12 +80,11 @@ function formatDate(timestamp, style) {
   return date.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
-// Apakah pengguna meminta animasi dikurangi? (pengaturan aksesibilitas)
+// --- Utilitas ---
 function prefersReducedMotion() {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-// Salin teks ke clipboard. Mengembalikan true kalau berhasil.
 async function copyText(text) {
   try {
     await navigator.clipboard.writeText(text);
@@ -113,13 +94,11 @@ async function copyText(text) {
   }
 }
 
-// Membuat "sidik jari" angka dari sebuah teks. Teks yang sama selalu
-// menghasilkan angka yang sama (dipakai untuk pola QR dan kode referral).
 function hashText(text) {
   let hash = 2166136261;
   for (const character of text) {
     hash = hash ^ character.charCodeAt(0);
     hash = Math.imul(hash, 16777619);
   }
-  return hash >>> 0; // jadikan angka positif
+  return hash >>> 0;
 }

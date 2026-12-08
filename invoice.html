@@ -17,7 +17,7 @@
   <div id="site-header"></div>
 
   <main class="mx-auto max-w-page px-5 py-10 sm:px-10">
-    <!-- Tanpa kode / kode tidak ditemukan -->
+    <!-- Pencarian invoice -->
     <section id="view-empty" class="hidden">
       <nav class="text-center font-pixel text-[10px] text-muted"><a href="index.html" class="hover:text-ink">← Beranda</a> / <b class="text-ink">Cek Pesanan</b></nav>
       <div class="pxl-card mx-auto mt-6 max-w-xl p-6 sm:p-8">
@@ -65,10 +65,6 @@
               <p id="qr-amount" class="mt-1 text-center text-3xl font-extrabold"></p>
               <p class="mt-2 text-center"><span id="qr-note" class="inline-block rounded border border-kanca-teal/30 bg-kanca-teal/10 px-2 py-1 font-pixel text-[10px] text-kanca-teal"></span></p>
               <div class="mt-4 text-center"><button id="dl-btn" type="button" class="rounded-lg border border-line bg-surface px-4 py-2 font-pixel text-[11px] hover:bg-sub">⬇ Unduh Kode QRIS</button></div>
-              <div class="mt-5 border-t border-line pt-4 text-center">
-                <p class="font-pixel text-[10px] text-muted">MENERIMA PEMBAYARAN MELALUI</p>
-                <div id="accepts" class="mt-3 flex flex-wrap justify-center gap-2"></div>
-              </div>
             </div>
 
             <div class="mt-7 border-t border-line pt-5">
@@ -115,17 +111,15 @@
     </section>
   </main>
 
-  <!-- Layar memproses & berhasil (diisi invoice.js) -->
+  <!-- Overlay proses & sukses -->
   <div id="pay-overlay" class="pay-overlay" role="dialog" aria-modal="true" aria-labelledby="pay-title" tabindex="-1"></div>
 
   <div id="site-footer"></div>
-
-  <!-- Urutan JS: pembantu -> data -> reward -> kerangka -> efek -> file khusus halaman -->
   <script src="js/utils.js"></script>
   <script src="js/data.js"></script>
   <script src="js/reward.js"></script>
   <script src="js/main.js"></script>
   <script src="js/effects.js"></script>
-  <script src="js/invoice.js"></script>
+  <script src="js/invoice.js?v=3"></script>
 </body>
 </html>

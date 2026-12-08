@@ -1,13 +1,11 @@
-// Tampilkan saldo koin di halaman
+// --- Kode Referral ---
 function renderReferralBalance() {
   select('#ref-balance').textContent = formatNumber(getCoins());
 }
 
-// Bagian "Kodemu": berbeda untuk pengguna yang sudah / belum login
 function renderOwnCode() {
   const box = select('#own-code');
 
-  // Belum login
   if (!USER || !USER.email) {
     box.innerHTML = `
       <div class="flex items-start gap-4">
@@ -22,14 +20,12 @@ function renderOwnCode() {
     return;
   }
 
-  // Sudah login
   const code = makeReferralCode(USER.email);
   box.innerHTML = `
     <p class="text-[14px] text-muted">Halo <b class="text-ink" data-name></b>, ini kode referralmu. Bagikan ke teman supaya mereka dapat +${REFERRAL_COINS} KancaKoin.</p>
     <button id="ref-copy" type="button" class="mt-4 w-full border-[3px] border-dashed border-kanca-teal bg-kanca-teal/10 py-4 font-ps text-lg tracking-widest" aria-label="Salin kode referral">${code}</button>
     <p id="copy-msg" role="status" class="mt-2 min-h-[20px] text-[12px] text-muted">Ketuk kode untuk menyalin.</p>`;
 
-  // Nama diisi lewat textContent (bukan innerHTML) agar aman dari karakter khusus
   select('[data-name]', box).textContent = USER.name;
 
   select('#ref-copy').addEventListener('click', async function () {
@@ -42,7 +38,7 @@ function renderOwnCode() {
   });
 }
 
-// Formulir klaim kode teman
+// --- Klaim Kode ---
 function setupClaimForm() {
   select('#ref-form').addEventListener('submit', function (event) {
     event.preventDefault();
@@ -64,7 +60,6 @@ function setupClaimForm() {
     }
   });
 
-  // Tombol contoh kode: klik untuk mengisi kolom
   selectAll('[data-sample]').forEach(function (button) {
     button.addEventListener('click', function () {
       select('#ref-in').value = button.dataset.sample;
@@ -73,10 +68,8 @@ function setupClaimForm() {
   });
 }
 
-
-// ---------- Mulai ----------
+// --- Init ---
 function startReferralPage() {
-  // Angka bonus di teks penjelasan
   selectAll('[data-ref-coins]').forEach(function (element) {
     element.textContent = REFERRAL_COINS;
   });

@@ -1,12 +1,12 @@
 let currentPage = location.pathname.split('/').pop();
 if (currentPage === '') {
   currentPage = 'index.html';
+} else if (!currentPage.includes('.')) {
+  currentPage += '.html';
 }
 
 
-// ---------- Ikon ----------
-// Semua ikon adalah SVG bergaya garis. makeIcon() membungkus isi gambar
-// (path/lingkaran) dengan tag <svg> yang sama supaya ukuran & gayanya seragam.
+// --- Ikon SVG ---
 function makeIcon(shapes) {
   return '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"'
     + ' stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
@@ -39,17 +39,13 @@ const ICON = {
   chat: makeIcon('<path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 20.5l1.7-5.3A8.4 8.4 0 1 1 21 11.5z"/>'),
 };
 
-// Elemen dengan atribut data-ico="nama" otomatis diisi ikon bernama itu.
-// Contoh HTML:  <span data-ico="trophy"></span>
 function fillIcons(parent) {
   selectAll('[data-ico]', parent).forEach(function (element) {
     element.innerHTML = ICON[element.dataset.ico] || '';
   });
 }
 
-
-// ---------- Logo ----------
-// Gambar logo diambil dari BRAND.logo (data.js).
+// --- Logo ---
 function logoMark(size) {
   if (size === undefined) {
     size = 36;
@@ -59,7 +55,6 @@ function logoMark(size) {
     + ' style="width:' + size + 'px;height:' + size + 'px" />';
 }
 
-// Kalau file logo gagal dimuat, ganti dengan kotak bertulisan "KG".
 document.addEventListener('error', function (event) {
   const broken = event.target;
   const isLogo = broken && broken.classList && broken.classList.contains('logo-img');
@@ -72,7 +67,6 @@ document.addEventListener('error', function (event) {
     + ' style="width:' + size + 'px;height:' + size + 'px;font-size:' + fontSize + 'px">KG</span>';
 }, true);
 
-// Isi semua elemen data-logo="ukuran" dengan logo
 function fillLogos() {
   selectAll('[data-logo]').forEach(function (element) {
     const size = Number(element.dataset.logo) || 36;
@@ -80,8 +74,7 @@ function fillLogos() {
   });
 }
 
-
-// ---------- Chip saldo KancaKoin di header ----------
+// --- Chip Koin Header ---
 function refreshCoinChip() {
   selectAll('[data-coin-chip]').forEach(function (chip) {
     const level = getLevel();
@@ -90,8 +83,7 @@ function refreshCoinChip() {
   });
 }
 
-
-// ---------- Data menu ----------
+// --- Navigasi ---
 const NAV_ITEMS = [
   { href: 'index.html', label: 'Beranda', icon: ICON.home },
   { href: 'katalog.html', label: 'Semua Game', icon: ICON.grid },
@@ -100,26 +92,22 @@ const NAV_ITEMS = [
   { href: 'akun.html', label: 'Akun', icon: ICON.user },
 ];
 
-// Pengguna yang sedang masuk (null kalau belum masuk). Dipakai halaman referral.
 const USER = readStorage('kg-user', null);
 
-// Kelas Tailwind untuk tautan menu di header
 const NAV_LINK_BASE = 'whitespace-nowrap rounded px-3 py-2 text-[13px] font-bold shadow-pixel';
 const NAV_LINK_ACTIVE = 'border-2 border-kanca-teal bg-kanca-teal/20 text-kanca-teal';
 const NAV_LINK_IDLE = 'border-2 border-line bg-sub hover:border-kanca-teal';
 
-// Apakah tautan menu ini milik halaman yang sedang dibuka?
 function isActiveNavItem(item) {
   if (item.href === currentPage) {
     return true;
   }
   if (currentPage === 'topup.html' && item.label === 'Semua Game') {
-    return true; // halaman top up dianggap bagian dari "Semua Game"
+    return true;
   }
   return false;
 }
 
-// Membuat semua tautan menu. extraClass dipakai untuk membedakan menu desktop & mobile.
 function buildNavLinks(extraClass) {
   let html = '';
   NAV_ITEMS.forEach(function (item) {
@@ -134,9 +122,7 @@ function buildNavLinks(extraClass) {
 }
 
 
-// ---------- Header & banner berjalan ----------
-
-// Satu potong teks pengumuman. Diulang 3x supaya animasi berjalan tampak tak terputus.
+// --- Header & Ticker ---
 function buildTicker() {
   const oneMessage = '<p class="shrink-0 whitespace-nowrap px-8">'
     + '<span class="mr-2 rounded bg-navy px-1.5 py-0.5 align-middle font-pixel text-[10px] text-kanca-lime">INFO</span>'
@@ -193,7 +179,7 @@ function renderHeader() {
     </div>`;
 }
 
-// Tombol hamburger: buka / tutup menu di ponsel
+// --- Menu Mobile ---
 function initMenuToggle() {
   const button = select('#menu-toggle');
   if (button === null) {
@@ -210,10 +196,10 @@ function initMenuToggle() {
 }
 
 
-// ---------- Menu bawah (hanya di ponsel/tablet) ----------
+// --- Navigasi Bawah (Mobile) ---
 function renderBottomNav() {
   if (currentPage === 'topup.html') {
-    return; // halaman top up sudah punya bar total sendiri di bawah
+    return;
   }
 
   const items = [
@@ -228,9 +214,9 @@ function renderBottomNav() {
   items.forEach(function (item) {
     let color = 'text-muted';
     if (item.label === 'BELI') {
-      color = 'bg-kanca-coral font-bold text-navy';    // tombol utama disorot
+      color = 'bg-kanca-coral font-bold text-navy';
     } else if (item.href === currentPage) {
-      color = 'bg-kanca-coral/15 text-kanca-ember';    // halaman aktif
+      color = 'bg-kanca-coral/15 text-kanca-ember';
     }
     html += '<a href="' + item.href + '" class="flex flex-col items-center gap-0.5 py-2 ' + color + '">'
       + '<span class="text-xl leading-none">' + item.icon + '</span>'
@@ -243,14 +229,11 @@ function renderBottomNav() {
   nav.className = 'blue-zone fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t-2 border-line bg-surface/95 backdrop-blur lg:hidden';
   nav.innerHTML = html;
 
-  document.body.classList.add('has-bn'); // beri ruang di bawah halaman agar tidak tertutup
+  document.body.classList.add('has-bn');
   document.body.appendChild(nav);
 }
 
-
-// ---------- Footer ----------
-
-// Satu kolom tautan di footer. links = daftar { label, href, icon }
+// --- Footer ---
 function buildFooterColumn(title, links) {
   let items = '';
   links.forEach(function (link) {
@@ -262,7 +245,6 @@ function buildFooterColumn(title, links) {
     + '<ul class="space-y-4 text-[14px]">' + items + '</ul></div>';
 }
 
-// Lencana metode bayar: logo kecil + nama. Kalau id kosong / tidak ada logonya, hanya nama.
 function buildPaymentChip(label, paymentId, chipClass) {
   const payment = PAYMENTS.find(function (item) {
     return item.id === paymentId;
@@ -339,10 +321,6 @@ function renderFooter() {
           ${columnRules}
         </div>
 
-        <div class="mt-12 border-t-2 border-dashed border-line pt-6">
-          <p class="font-ps text-[10px] tracking-widest text-muted">BAYAR PAKAI</p>
-          <div class="mt-4 flex flex-wrap gap-3">${paymentBadges}</div>
-        </div>
 
         <p class="mt-8 text-center text-[13px] text-muted">© ${new Date().getFullYear()} KancaGem. Top Up Games. PTIK 25</p>
       </div>
@@ -350,26 +328,22 @@ function renderFooter() {
 }
 
 
-// ---------- Tombol WhatsApp melayang ----------
+// --- Floating WhatsApp ---
 function renderFloatingWhatsApp() {
   if (currentPage === 'topup.html') {
-    return; // di halaman top up ada bar total di bawah, tombol ini akan menutupinya
+    return;
   }
   const link = document.createElement('a');
   link.href = 'https://wa.me/';
   link.target = '_blank';
   link.rel = 'noopener';
-  link.setAttribute('aria-label', 'Chat WhatsApp, tanya penjual langsung');
-  link.className = 'btn-pixel fixed bottom-24 right-4 z-30 flex items-center gap-2 rounded-full border-2 border-white/80 bg-[#16A34A] p-1.5 text-[13px] text-white shadow-lg sm:pr-4 lg:bottom-6';
-  link.innerHTML = '<span class="grid h-9 w-9 place-items-center rounded-full bg-white/20">' + ICON.chat + '</span>'
-    + '<span class="hidden text-left leading-tight sm:block"><b class="block">Chat WhatsApp</b>'
-    + '<span class="text-[11px] text-white/90">Tanya penjual langsung</span></span>';
+  link.setAttribute('aria-label', 'Chat WhatsApp');
+  link.className = 'fixed bottom-24 right-4 z-30 block h-14 w-14 transition-transform hover:scale-105 active:translate-y-0.5 lg:bottom-6';
+  link.innerHTML = '<img src="assets/logo/WhatsApp.webp" alt="WhatsApp" width="56" height="56" class="h-full w-full object-contain drop-shadow-lg" />';
   document.body.appendChild(link);
 }
 
-
-// ---------- Pembersihan data lama ----------
-// Fitur "Produk & Jasa" sudah dihapus. Buang sisa pesanannya dari localStorage (sekali jalan).
+// --- Migrasi & Init ---
 function removeOldOrders() {
   const orders = readStorage('kg-orders', {});
   let changed = false;
@@ -388,8 +362,6 @@ function removeOldOrders() {
   }
 }
 
-
-// ---------- Mulai ----------
 function startLayout() {
   renderHeader();
   renderFooter();
@@ -399,7 +371,7 @@ function startLayout() {
   initMenuToggle();
   fillLogos();
   refreshCoinChip();
-  window.addEventListener('kg-reward', refreshCoinChip); // saldo berubah -> chip ikut berubah
+  window.addEventListener('kg-reward', refreshCoinChip);
 }
 
 removeOldOrders();

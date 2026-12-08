@@ -1,19 +1,15 @@
-// Pilihan pengguna saat ini
+// --- State Katalog ---
 const catalogState = {
-  category: 'Semua',   // 'Semua' atau salah satu isi CATEGORIES
-  query: '',           // kata kunci pencarian
+  category: 'Semua',
+  query: '',
 };
 
-// Di beranda, tiap kategori hanya menampilkan beberapa game.
-// katalog.html menampilkan semuanya (lihat atribut data-full-catalog di <body>).
 const HOME_LIMIT = 12;
 
-// Kelas Tailwind untuk grid kartu game (2 kolom di ponsel, 6 kolom di desktop)
 const GAME_GRID_CLASS = 'grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6';
 const TOP_GRID_CLASS = 'grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7';
 
-
-// ---------- Satu kartu game ----------
+// --- Kartu Game ---
 function buildGameCard(game, isTopGame) {
   let topBadge = '';
   if (isTopGame) {
@@ -29,21 +25,16 @@ function buildGameCard(game, isTopGame) {
       </div>
       <p class="mt-2 truncate text-xs font-semibold">${game.name}</p>
       <p class="truncate text-[11px] text-muted">${game.dev}</p>
-      <p class="mt-1 font-mono text-xs font-bold">${rupiah(game.price)}</p>
     </a>`;
 }
 
-// Gabungkan banyak kartu game jadi satu potongan HTML
 function buildGameCards(games, isTopGame) {
   return games.map(function (game) {
     return buildGameCard(game, isTopGame);
   }).join('');
 }
 
-
-// ---------- Tiga tampilan katalog ----------
-
-// Tampilan 1: hasil pencarian
+// --- Tampilan Katalog ---
 function buildSearchResultsHtml(rawQuery) {
   const query = rawQuery.trim().toLowerCase();
 
@@ -63,14 +54,12 @@ function buildSearchResultsHtml(rawQuery) {
   return html;
 }
 
-// Tampilan 2: semua kategori ("SELECT PLAYER" + satu bagian per kategori)
 function buildAllCategoriesHtml() {
   const showEverything = document.body.hasAttribute('data-full-catalog');
   const topGames = GAMES.filter(function (game) {
     return game.top;
   });
 
-  // Bagian "SELECT PLAYER": game-game unggulan
   let html = `
     <section>
       <div class="sec-head mb-5">
@@ -81,7 +70,6 @@ function buildAllCategoriesHtml() {
       <div class="${TOP_GRID_CLASS}">${buildGameCards(topGames, true)}</div>
     </section>`;
 
-  // Satu bagian untuk setiap kategori
   CATEGORIES.forEach(function (category) {
     const gamesInCategory = GAMES.filter(function (game) {
       return game.cat === category;
@@ -92,7 +80,6 @@ function buildAllCategoriesHtml() {
       visibleGames = gamesInCategory;
     }
 
-    // Kalau tidak semua game tampil, jumlahnya jadi tombol "Semua N game"
     let countHtml = '<span class="text-xs font-bold text-kanca-ember">' + ' </span>';
     if (visibleGames.length < gamesInCategory.length) {
       countHtml = '<button data-cat="' + category + '" class="text-xs font-bold text-kanca-ember hover:underline">Semua ' + gamesInCategory.length + ' game</button>';
@@ -112,7 +99,6 @@ function buildAllCategoriesHtml() {
   return html;
 }
 
-// Tampilan 3: satu kategori saja
 function buildSingleCategoryHtml(category) {
   const games = GAMES.filter(function (game) {
     return game.cat === category;
@@ -124,11 +110,11 @@ function buildSingleCategoryHtml(category) {
 }
 
 
-// ---------- Menampilkan katalog ----------
+// --- Render Katalog & Filter ---
 function renderCatalog() {
   const container = select('#catalog');
   if (container === null) {
-    return; // halaman ini tidak punya katalog
+    return;
   }
 
   let html = '';
@@ -141,7 +127,6 @@ function renderCatalog() {
   }
   container.innerHTML = html;
 
-  // Tombol "Semua N game" membuka kategorinya
   selectAll('[data-cat]', container).forEach(function (button) {
     button.addEventListener('click', function () {
       setCategory(button.dataset.cat, true);
@@ -149,7 +134,6 @@ function renderCatalog() {
   });
 }
 
-// Tombol-tombol kategori di atas katalog
 function renderCategoryChips() {
   const container = select('#chips');
   if (container === null) {
@@ -161,7 +145,6 @@ function renderCategoryChips() {
 
   let html = '';
   categories.forEach(function (category) {
-    // Chip aktif hanya kalau kategorinya dipilih DAN tidak sedang mencari
     let stateClass = 'bg-surface hover:bg-sub';
     if (catalogState.category === category && catalogState.query === '') {
       stateClass = 'chip-on';
@@ -177,7 +160,6 @@ function renderCategoryChips() {
   });
 }
 
-// Ganti kategori (dan kosongkan pencarian)
 function setCategory(category, scrollToChips) {
   catalogState.category = category;
   catalogState.query = '';
@@ -194,14 +176,9 @@ function setCategory(category, scrollToChips) {
   }
 }
 
-
-// ---------- Pencarian ----------
-// Ada beberapa kolom pencarian (header ponsel, hero, halaman katalog).
-// Semuanya diisi sama supaya kelihatan kompak.
+// --- Pencarian ---
 function startSearch() {
   selectAll('[data-search]').forEach(function (input) {
-
-    // Setiap huruf yang diketik: simpan kata kunci, salin ke kolom lain, tampilkan ulang
     input.addEventListener('input', function () {
       catalogState.query = input.value;
       selectAll('[data-search]').forEach(function (otherInput) {
@@ -213,7 +190,6 @@ function startSearch() {
       renderCatalog();
     });
 
-    // Tombol Enter: gulir ke katalog, atau pindah ke beranda kalau halaman ini tidak punya katalog
     input.addEventListener('keydown', function (event) {
       if (event.key !== 'Enter') {
         return;
@@ -229,7 +205,6 @@ function startSearch() {
     });
   });
 
-  // Alamat seperti index.html?q=free langsung mengisi pencarian
   const queryFromUrl = new URLSearchParams(location.search).get('q');
   if (queryFromUrl && select('#catalog') !== null) {
     catalogState.query = queryFromUrl;
@@ -239,8 +214,7 @@ function startSearch() {
   }
 }
 
-
-// ---------- Slide hero (beranda) ----------
+// --- Slide Hero ---
 function startHeroSlides() {
   const slideBox = select('#hero-slide');
   if (slideBox === null) {
@@ -248,22 +222,28 @@ function startHeroSlides() {
   }
   let currentSlide = 0;
 
-  // Gambar slide nomor currentSlide, lalu tandai titik & tombol 1P/2P/3P yang aktif
   function drawSlide() {
     const slide = HERO_SLIDES[currentSlide];
 
-    slideBox.innerHTML = `
-      <div class="flex-1">
-        <p class="kg-blink font-ps text-[11px] text-kanca-teal">PRESS START</p>
-        <p class="mt-2 font-ps text-[9px] text-kanca-ember">${slide.tag}</p>
-        <h2 class="mt-3 text-2xl font-extrabold leading-tight sm:text-3xl">${slide.title}</h2>
-        <a href="${slide.href}" class="btn-pixel coin-btn mt-5 inline-flex items-center gap-2 rounded-md bg-kanca-lime px-4 py-2 font-pixel text-[11px] font-bold text-navy">INSERT COIN ▶</a>
-      </div>
-      <div class="ph relative hidden aspect-[4/3] w-[38%] overflow-hidden rounded-lg sm:grid">
-        <span class="ph-label">[${slide.code}]</span>
-        <img src="${slide.image}" alt="" class="absolute inset-0 h-full w-full object-${slide.fit}" style="image-rendering:auto" onerror="this.remove()" />
-      </div>
-      <span class="kg-blink absolute bottom-3 right-4 font-ps text-[9px] text-kanca-teal">${currentSlide + 1}P ▸ READY</span>`;
+    if (slide.image) {
+      slideBox.className = 'relative mt-4 overflow-hidden rounded-xl border-4 border-kanca-teal bg-sub';
+      slideBox.innerHTML = `
+        <a href="${slide.href}" class="block">
+          <img src="${slide.image}" alt="${slide.alt || 'Banner Promo KancaGem'}" class="block h-auto w-full" />
+        </a>
+        <p class="kg-blink pointer-events-none absolute left-3 top-2.5 z-10 rounded bg-surface/90 px-2 py-0.5 font-ps text-[10px] text-kanca-teal shadow-pixel">PRESS START</p>
+        <span class="kg-blink pointer-events-none absolute bottom-2.5 right-3 z-10 rounded bg-surface/90 px-2 py-0.5 font-ps text-[9px] text-kanca-teal shadow-pixel">${currentSlide + 1}P ▸ READY</span>`;
+    } else {
+      slideBox.className = 'crt relative mt-4 flex min-h-[220px] items-center gap-4 rounded-xl border-4 border-kanca-teal bg-sub p-5 pb-10';
+      slideBox.innerHTML = `
+        <div class="flex-1">
+          <p class="kg-blink font-ps text-[11px] text-kanca-teal">PRESS START</p>
+          <p class="mt-2 font-ps text-[9px] text-kanca-ember">${slide.tag}</p>
+          <h2 class="mt-3 text-2xl font-extrabold leading-tight sm:text-3xl">${slide.title}</h2>
+          <a href="${slide.href}" class="btn-pixel coin-btn mt-5 inline-flex items-center gap-2 rounded-md bg-kanca-lime px-4 py-2 font-pixel text-[11px] font-bold text-navy">INSERT COIN ▶</a>
+        </div>
+        <span class="kg-blink absolute bottom-3 right-4 font-ps text-[9px] text-kanca-teal">${currentSlide + 1}P ▸ READY</span>`;
+    }
 
     selectAll('[data-dot]').forEach(function (dot, index) {
       dot.classList.toggle('bg-kanca-teal', index === currentSlide);
@@ -279,7 +259,6 @@ function startHeroSlides() {
     drawSlide();
   }
 
-  // Tombol 1P / 2P / 3P
   selectAll('[data-player]').forEach(function (button, index) {
     button.addEventListener('click', function () {
       goToSlide(index);
@@ -288,7 +267,6 @@ function startHeroSlides() {
 
   goToSlide(0);
 
-  // Ganti slide otomatis tiap 5,5 detik (kecuali animasi dikurangi atau tab tidak terlihat)
   if (!prefersReducedMotion()) {
     setInterval(function () {
       if (!document.hidden) {
@@ -298,13 +276,11 @@ function startHeroSlides() {
   }
 }
 
-
-// ---------- Bagian beranda lain ----------
+// --- Bagian Beranda ---
 function startHomeSections() {
-  // Angka statistik di hero
   const gameCount = select('[data-stat="games"]');
   if (gameCount !== null) {
-    gameCount.textContent = GAMES.length + ' Judul';
+    gameCount.textContent = GAMES.length + ' Game';
   }
   const cheapestPrice = select('[data-stat="min-price"]');
   if (cheapestPrice !== null) {
@@ -314,7 +290,6 @@ function startHomeSections() {
     cheapestPrice.textContent = rupiah(Math.min.apply(null, prices));
   }
 
-  // Daftar "HI-SCORE: pembelian terakhir"
   const recentList = select('#recent-list');
   if (recentList !== null) {
     let html = '';
@@ -332,7 +307,6 @@ function startHomeSections() {
     recentList.innerHTML = html;
   }
 
-  // Formulir "Cek pesanan": pindah ke halaman invoice dengan kode yang diketik
   const trackForm = select('#track-form');
   if (trackForm !== null) {
     trackForm.addEventListener('submit', function (event) {
@@ -345,9 +319,7 @@ function startHomeSections() {
   }
 }
 
-
-// ---------- Mulai ----------
-// Dijalankan setelah main.js (header sudah dibuat, jadi kolom pencarian di menu ponsel sudah ada)
+// --- Init ---
 document.addEventListener('DOMContentLoaded', function () {
   startSearch();
   renderCategoryChips();

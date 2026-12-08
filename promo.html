@@ -66,7 +66,7 @@
         <span class="rounded-md border border-line bg-surface px-3 py-1.5 font-pixel text-[10px]">● Saldo Anda: <b id="t-balance" class="text-kanca-ember"></b> Koin</span>
       </div>
       <div id="tiers" class="mt-6 grid grid-cols-1 gap-5 md:grid-cols-3"></div>
-      <p class="mt-4 text-center text-xs text-muted">Voucher berlaku <b class="text-ink">30 hari</b>, sekali pakai, satu voucher per transaksi top up.</p>
+      <!-- <p class="mt-4 text-center text-xs text-muted">Voucher berlaku <b class="text-ink">30 hari</b>, sekali pakai, satu voucher per transaksi top up.</p> -->
     </section>
 
     <!-- Voucher saya & riwayat koin -->
@@ -90,7 +90,7 @@
 
     <!-- Info -->
     <section class="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3">
-      <div class="pxl-card flex gap-3 p-4"><span class="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-kanca-teal/10 font-pixel text-xs text-kanca-teal">01</span><div><b class="font-pixel text-[11px]">TOP UP SESUAI NOMINAL</b><p class="mt-1.5 text-[13px] text-muted">Dapat 1 KancaKoin untuk setiap Rp 900 yang kamu bayar, otomatis setelah transaksi berhasil lunas.</p></div></div>
+      <div class="pxl-card flex gap-3 p-4"><span class="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-kanca-teal/10 font-pixel text-xs text-kanca-teal">01</span><div><b class="font-pixel text-[11px]">TOP UP SESUAI NOMINAL</b><p class="mt-1.5 text-[13px] text-muted">Dapat 1 KancaKoin untuk setiap Rp <span data-coin-rate>500</span> yang kamu bayar, otomatis setelah transaksi berhasil lunas.</p></div></div>
       <div class="pxl-card flex gap-3 p-4"><span class="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-kanca-coral/20 font-pixel text-xs text-kanca-ember">02</span><div><b class="font-pixel text-[11px]">NAIK LEVEL, BONUS MAKIN BESAR</b><p class="mt-1.5 text-[13px] text-muted">Makin sering top up, makin tinggi levelmu: bonus koin sampai +30%. Saldo koin tidak punya masa kedaluwarsa.</p></div></div>
       <div class="pxl-card flex gap-3 p-4"><span class="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-kanca-green/10 font-pixel text-xs text-kanca-green">03</span><div><b class="font-pixel text-[11px]">TUKAR JADI VOUCHER</b><p class="mt-1.5 text-[13px] text-muted">Tukar koin jadi voucher diskon, lalu pakai di halaman top up saat checkout.</p></div></div>
     </section>
@@ -99,8 +99,6 @@
   <div id="toast" class="pointer-events-none fixed bottom-6 left-1/2 z-50 hidden -translate-x-1/2 rounded-lg bg-royal-deep px-4 py-2.5 text-[13px] font-semibold text-white shadow-lg"></div>
 
   <div id="site-footer"></div>
-
-  <!-- Urutan JS: pembantu -> data -> reward -> kerangka -> efek -> file khusus halaman -->
   <script src="js/utils.js"></script>
   <script src="js/data.js"></script>
   <script src="js/reward.js"></script>

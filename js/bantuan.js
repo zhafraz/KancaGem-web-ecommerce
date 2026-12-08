@@ -1,5 +1,5 @@
 const FAQ = [
-  // ----- Pembayaran -----
+  // Pembayaran
   {
     category: 'Pembayaran',
     question: 'Sudah bayar QRIS tapi status masih "menunggu". Bagaimana?',
@@ -26,7 +26,7 @@ const FAQ = [
     answer: 'Belum dibayar: biarkan saja, pesanan kedaluwarsa sendiri. Sudah dibayar dan item sudah masuk: tidak bisa dibatalkan. Kalau pesanan gagal diproses, dana kembali ke saldo.',
   },
 
-  // ----- ID & Akun -----
+  // ID & Akun
   {
     category: 'ID & Akun',
     question: 'Saya salah memasukkan ID. Item masuk ke akun lain!',
@@ -53,7 +53,7 @@ const FAQ = [
     answer: 'Tidak. Setiap produk hanya berlaku untuk region dan server yang tertulis di halaman game. Pilih halaman yang sama dengan region akunmu.',
   },
 
-  // ----- Pengiriman -----
+  // Pengiriman
   {
     category: 'Pengiriman',
     question: 'Berapa lama item masuk setelah bayar?',
@@ -80,7 +80,7 @@ const FAQ = [
     answer: 'Beberapa game punya bonus pembelian pertama dari publisher yang berlaku per nominal. Bonus ditentukan publisher dan tampil pada nominal di halaman top up, bukan dari toko.',
   },
 
-  // ----- Promo & Koin -----
+  // Promo & Koin
   {
     category: 'Promo & Koin',
     question: 'Kode promo tidak bisa dipakai.',
@@ -89,11 +89,10 @@ const FAQ = [
   {
     category: 'Promo & Koin',
     question: 'Kapan KancaKoin masuk dan bagaimana cara menukarnya?',
-    // Angka diambil dari data.js (COIN_RATE, VOUCHER_TIERS, VOUCHER_DAYS) supaya selalu sama dengan aturan asli
     answer: 'Koin dihitung 1 koin per Rp ' + formatNumber(COIN_RATE) + ' total bayar, hanya setelah pembayaran berhasil dan sekali per pesanan. Tukar di halaman <a class="underline" href="promo.html#kancakoin">Promo</a>: ' + VOUCHER_TIERS[0].cost + ' koin jadi voucher ' + rupiah(VOUCHER_TIERS[0].amount) + ', berlaku ' + VOUCHER_DAYS + ' hari untuk top up game.',
   },
 
-  // ----- Keamanan -----
+  // Keamanan
   {
     category: 'Keamanan',
     question: 'Apakah aman top up di sini?',
@@ -107,11 +106,10 @@ const FAQ = [
 ];
 
 
-// ---------- Penyaring ----------
-let selectedCategory = 'Semua';   // kategori yang dipilih
-let searchText = '';              // kata kunci pencarian (huruf kecil)
+// --- Filter FAQ ---
+let selectedCategory = 'Semua';
+let searchText = '';
 
-// Daftar kategori: "Semua" + kategori unik dari FAQ
 function getFaqCategories() {
   const categories = ['Semua'];
   FAQ.forEach(function (item) {
@@ -153,7 +151,6 @@ function buildFaqItem(item) {
     </details>`;
 }
 
-// Menampilkan chip + daftar pertanyaan sesuai kategori & kata kunci
 function renderFaq() {
   renderFaqChips();
 
@@ -176,7 +173,7 @@ function renderFaq() {
 }
 
 
-// ---------- Mulai ----------
+// --- Init ---
 select('#faq-q').addEventListener('input', function (event) {
   searchText = event.target.value.trim().toLowerCase();
   renderFaq();

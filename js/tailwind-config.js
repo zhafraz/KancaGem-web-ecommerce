@@ -6,50 +6,49 @@ tailwind.config = {
   theme: {
     extend: {
 
-      // ---------- Warna ----------
+      // Warna
       colors: {
         bg: warna('bg'),
-        surface: warna('surface'),     // latar kartu
-        sub: warna('sub'),             // latar kedua (kolom isian, kotak kecil)
-        line: warna('line'),           // garis tepi
-        ink: warna('ink'),             // warna teks utama
-        muted: warna('muted'),         // teks redup
+        surface: warna('surface'),
+        sub: warna('sub'),
+        line: warna('line'),
+        ink: warna('ink'),
+        muted: warna('muted'),
         mint: warna('mint'),
-        navy: warna('navy'),           // Navy: teks gelap di atas emas
+        navy: warna('navy'),
         honeydew: warna('honeydew'),
-        royal: warna('royal'),         // Royal Blue
+        royal: warna('royal'),
         'royal-deep': warna('royal-deep'),
 
-        // Warna aksen KancaGem  ->  dipakai seperti  bg-kanca-lime, text-kanca-teal, dst.
         kanca: {
-          coral: warna('coral'),       // emas: tombol sekunder / pilihan aktif
-          lime: warna('lime'),         // emas: tombol utama
-          ember: warna('ember'),       // teks aksen hangat
-          teal: warna('teal'),         // teks/garis aksen (royal di zona terang)
-          paprika: warna('paprika-deep'), // royal: stiker & badge bertulisan putih
-          green: warna('green'),       // status berhasil
-          red: warna('red'),           // status gagal / error
+          coral: warna('coral'),
+          lime: warna('lime'),
+          ember: warna('ember'),
+          teal: warna('teal'),
+          paprika: warna('paprika-deep'),
+          green: warna('green'),
+          red: warna('red'),
         },
       },
 
-      // ---------- Font ----------
+      // Font
       fontFamily: {
-        sans: ['"Space Grotesk"', 'system-ui', 'sans-serif'],      // paragraf, deskripsi, FAQ
-        pixel: ['"Pixelify Sans"', 'monospace'],                   // judul, label, tombol
-        mono: ['"Space Mono"', 'ui-monospace', 'monospace'],       // harga, angka, kode
+        sans: ['"Space Grotesk"', 'system-ui', 'sans-serif'],
+        pixel: ['"Pixelify Sans"', 'monospace'],
+        mono: ['"Space Mono"', 'ui-monospace', 'monospace'],
       },
 
-      // ---------- Bayangan ala pixel (offset keras, tanpa blur) ----------
+      // Bayangan pixel
       boxShadow: {
-        pixel: '2px 2px 0 rgb(1 22 56 / 0.30)',          // tombol & chip kecil
-        'pixel-lg': '3px 3px 0 rgb(1 22 56 / 0.30)',     // tombol besar
-        'pixel-strong': '3px 3px 0 rgb(1 22 56 / 0.40)', // tombol utama
-        'pixel-ink': '3px 3px 0 rgb(var(--ink))',        // kartu yang sedang dipilih
+        pixel: '2px 2px 0 rgb(1 22 56 / 0.30)',
+        'pixel-lg': '3px 3px 0 rgb(1 22 56 / 0.30)',
+        'pixel-strong': '3px 3px 0 rgb(1 22 56 / 0.40)',
+        'pixel-ink': '3px 3px 0 rgb(var(--ink))',
       },
 
-      // ---------- Lebar halaman ----------
+      // Lebar halaman
       maxWidth: {
-        page: '1320px',  // lebar maksimal isi halaman
+        page: '1320px',
       },
     },
   },

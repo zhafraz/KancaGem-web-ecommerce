@@ -1,20 +1,16 @@
-// Nama "laci" di localStorage tempat data disimpan
-const KEY_COINS = 'kg-coins';          // saldo koin sekarang
-const KEY_LIFETIME = 'kg-lifetime';    // total koin yang pernah didapat (untuk level)
-const KEY_COIN_LOG = 'kg-coin-log';    // riwayat koin
-const KEY_VOUCHERS = 'kg-vouchers';    // voucher yang dimiliki
-const KEY_ORDERS = 'kg-orders';        // semua pesanan
+// --- Storage Keys ---
+const KEY_COINS = 'kg-coins';
+const KEY_LIFETIME = 'kg-lifetime';
+const KEY_COIN_LOG = 'kg-coin-log';
+const KEY_VOUCHERS = 'kg-vouchers';
+const KEY_ORDERS = 'kg-orders';
 const KEY_USED_REFERRALS = 'kg-ref-codes';
 
-// Memberi tahu bagian lain halaman bahwa koin / voucher berubah
-// (contoh: chip saldo di header ikut diperbarui).
 function notifyRewardChanged() {
   window.dispatchEvent(new Event('kg-reward'));
 }
 
-
-// ---------- Saldo & riwayat koin ----------
-
+// --- Saldo & Riwayat Koin ---
 function getCoins() {
   return Number(readStorage(KEY_COINS, 0)) || 0;
 }
@@ -27,9 +23,6 @@ function getCoinLog() {
   return readStorage(KEY_COIN_LOG, []);
 }
 
-// Tambah (atau kurangi, kalau angkanya negatif) saldo koin dan catat di riwayat.
-//   type: 'welcome' | 'purchase' | 'referral' | 'redeem' | 'refund'
-// Mengembalikan false kalau saldo tidak cukup.
 function addCoins(amount, type, note, orderId) {
   const balance = getCoins();
   const newBalance = balance + amount;
@@ -39,7 +32,6 @@ function addCoins(amount, type, note, orderId) {
   }
   writeStorage(KEY_COINS, newBalance);
 
-  // Tambahkan catatan di urutan paling atas, simpan maksimal 60 catatan
   const log = getCoinLog();
   log.unshift({
     t: Date.now(),
@@ -55,20 +47,12 @@ function addCoins(amount, type, note, orderId) {
   return true;
 }
 
-
-// ---------- Level member ----------
-
-// Mengembalikan info level untuk total koin "lifetime" tertentu:
-//   lv, name, bonus      -> level sekarang
-//   next                 -> level berikutnya (null kalau sudah maksimal)
-//   progress             -> 0 sampai 1, menuju level berikutnya
-//   remaining            -> sisa koin menuju level berikutnya
+// --- Level Member ---
 function getLevel(lifetime) {
   if (lifetime === undefined) {
     lifetime = getLifetimeCoins();
   }
 
-  // Cari level tertinggi yang syarat minimalnya sudah tercapai
   let current = LEVELS[0];
   LEVELS.forEach(function (level) {
     if (lifetime >= level.min) {
@@ -76,7 +60,6 @@ function getLevel(lifetime) {
     }
   });
 
-  // Cari level berikutnya (syarat minimalnya masih di atas koin kita)
   let next = null;
   for (const level of LEVELS) {
     if (level.min > lifetime) {
@@ -104,11 +87,7 @@ function getLevel(lifetime) {
   };
 }
 
-
-// ---------- Menghitung koin dari pembelian ----------
-
-// Koin dasar = total bayar / COIN_RATE.
-// Bonus level = koin dasar x persen bonus level. Bonus promo ditambahkan apa adanya.
+// --- Koin Transaksi ---
 function estimateCoins(totalPaid, promoBonus) {
   if (promoBonus === undefined) {
     promoBonus = 0;
@@ -126,8 +105,6 @@ function estimateCoins(totalPaid, promoBonus) {
   };
 }
 
-// Beri koin untuk pesanan yang berhasil. Aman dipanggil berkali-kali:
-// koin hanya diberikan SEKALI per pesanan, hasilnya disimpan di order.reward.
 function grantOrderCoins(orderId) {
   const orders = readStorage(KEY_ORDERS, {});
   const order = orders[orderId];
@@ -136,10 +113,9 @@ function grantOrderCoins(orderId) {
     return null;
   }
   if (order.reward) {
-    return order.reward; // sudah pernah diberikan
+    return order.reward;
   }
 
-  // Pesanan dari versi lama aplikasi: koinnya sudah diberikan dulu, jangan diberikan lagi
   if (order.coinGranted) {
     const currentLevel = getLevel().lv;
     order.reward = {
@@ -157,19 +133,17 @@ function grantOrderCoins(orderId) {
     return order.reward;
   }
 
-  // Hitung koin
   const base = Math.floor((order.total || 0) / COIN_RATE);
   let promoBonus = 0;
   if (order.bonusCoin !== undefined) {
     promoBonus = order.bonusCoin;
   } else {
-    promoBonus = Math.max(0, (order.coin || 0) - base); // pesanan lama: bonus tersimpan di dalam "coin"
+    promoBonus = Math.max(0, (order.coin || 0) - base);
   }
   const levelBefore = getLevel();
   const levelBonus = Math.floor(base * levelBefore.bonus);
   const total = base + levelBonus + promoBonus;
 
-  // Masukkan ke saldo, dan catat sebagai koin "lifetime" (untuk naik level)
   if (total > 0) {
     addCoins(total, 'purchase', 'Top up ' + order.item, order.id);
     writeStorage(KEY_LIFETIME, getLifetimeCoins() + total);
@@ -194,15 +168,11 @@ function grantOrderCoins(orderId) {
   return order.reward;
 }
 
-
-// ---------- Voucher ----------
-
-// Voucher masih berlaku kalau belum punya tanggal kedaluwarsa, atau tanggalnya belum lewat
+// --- Voucher ---
 function isVoucherActive(voucher) {
   return !voucher.expiresAt || voucher.expiresAt > Date.now();
 }
 
-// Voucher milik pengguna yang masih berlaku
 function getVouchers() {
   return readStorage(KEY_VOUCHERS, []).filter(isVoucherActive);
 }
@@ -212,8 +182,6 @@ function saveVouchers(list) {
   notifyRewardChanged();
 }
 
-// Tukar koin dengan voucher. tierIndex = nomor pilihan di VOUCHER_TIERS.
-// Hasilnya { ok: true, voucher } atau { ok: false, reason }.
 function redeemVoucher(tierIndex) {
   const tier = VOUCHER_TIERS[tierIndex];
 
@@ -246,8 +214,6 @@ function redeemVoucher(tierIndex) {
   return { ok: true, voucher: voucher };
 }
 
-// Ambil voucher dari dompet saat checkout (voucher hanya bisa dipakai sekali).
-// Mengembalikan voucher-nya, atau null kalau tidak ditemukan / sudah kedaluwarsa.
 function takeVoucher(voucherId) {
   const list = readStorage(KEY_VOUCHERS, []);
   const voucher = list.find(function (item) {
@@ -263,7 +229,6 @@ function takeVoucher(voucherId) {
   return voucher;
 }
 
-// Kembalikan voucher ke dompet (dipakai kalau pesanan kedaluwarsa sebelum dibayar)
 function restoreVoucher(voucher) {
   if (!voucher || !isVoucherActive(voucher)) {
     return false;
@@ -280,8 +245,6 @@ function restoreVoucher(voucher) {
   return true;
 }
 
-// Pesanan yang kedaluwarsa tanpa dibayar: voucher yang dipakai dikembalikan (sekali saja).
-// Fungsi ini dipanggil setiap halaman dibuka.
 function refundExpiredVouchers() {
   const orders = readStorage(KEY_ORDERS, {});
   let changed = false;
@@ -302,10 +265,6 @@ function refundExpiredVouchers() {
   }
 }
 
-// Target tukar koin berikutnya:
-//   best     = voucher terbaik yang SUDAH terjangkau saldo (atau null)
-//   upcoming = voucher berikutnya yang BELUM terjangkau (atau null)
-//   missing  = kekurangan koin untuk "upcoming"
 function getNextGoal() {
   const coins = getCoins();
 
@@ -333,18 +292,12 @@ function getNextGoal() {
   return { best: best, upcoming: upcoming, missing: missing };
 }
 
-
-// ---------- Referral (kode ajak teman) ----------
-
-// Kode referral dibuat dari email: email yang sama selalu menghasilkan kode yang sama.
+// --- Referral ---
 function makeReferralCode(email) {
   const hash = hashText(email).toString(36).toUpperCase();
   return 'KG' + hash.slice(0, 5).padStart(5, 'X');
 }
 
-// Klaim kode teman (DEMO: kode apa saja 4-12 huruf/angka diterima, tapi tiap kode hanya sekali).
-// "email" boleh kosong; kalau diisi, kode milik sendiri ditolak.
-// Hasilnya { ok: true, coins } atau { ok: false, reason }.
 function claimReferralCode(code, email) {
   code = String(code || '').trim().toUpperCase();
 
@@ -369,10 +322,7 @@ function claimReferralCode(code, email) {
   return { ok: true, coins: REFERRAL_COINS };
 }
 
-
-// ---------- Dijalankan sekali saat halaman dibuka ----------
-
-// Pengunjung baru mendapat koin sambutan
+// --- Init ---
 function giveWelcomeCoins() {
   let isNewVisitor = false;
   try {
@@ -397,4 +347,4 @@ function giveWelcomeCoins() {
 
 giveWelcomeCoins();
 refundExpiredVouchers();
-window.addEventListener('storage', notifyRewardChanged); // perubahan dari tab lain
+window.addEventListener('storage', notifyRewardChanged);

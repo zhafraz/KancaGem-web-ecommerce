@@ -1,12 +1,9 @@
-
 const orderIdFromUrl = normalizeOrderCode(new URLSearchParams(location.search).get('id') || '');
 
-let expiryHandled = false;     // sudah menangani pesanan yang kedaluwarsa?
-let processingTimer = null;    // timer layar "memproses"
+let expiryHandled = false;
+let processingTimer = null;
 
-
-// ---------- Fungsi pembantu ----------
-
+// --- Pembantu Order ---
 function normalizeOrderCode(text) {
   return text.trim().toUpperCase().replace(/^#/, '');
 }
@@ -21,17 +18,14 @@ function saveOrder(order) {
   writeStorage('kg-orders', orders);
 }
 
-// Ambil pesanan terbaru dari localStorage (selalu dibaca ulang supaya tidak basi)
 function getOrder() {
   return readOrders()[orderIdFromUrl];
 }
 
-// Pesanan yang belum dibayar dan waktunya sudah lewat
 function isOrderExpired(order) {
   return order.status === 'pending' && Date.now() > order.expiresAt;
 }
 
-// Status yang ditampilkan: 'pending' | 'processing' | 'success' | 'expired'
 function getDisplayStatus(order) {
   if (isOrderExpired(order)) {
     return 'expired';
@@ -39,7 +33,6 @@ function getDisplayStatus(order) {
   return order.status;
 }
 
-// Nama pendek metode bayar, contoh: "QRIS", "DANA"
 function getShortMethodName(order) {
   const payment = PAYMENTS.find(function (item) {
     return item.name === order.method;
@@ -50,20 +43,17 @@ function getShortMethodName(order) {
   return 'QRIS';
 }
 
-// Satu baris "label ... nilai" di daftar detail pesanan
 function buildDetailRow(label, valueHtml) {
   return '<div class="flex items-center justify-between gap-4">'
     + '<dt class="shrink-0 text-muted">' + label + '</dt>'
     + '<dd class="min-w-0 break-words text-right font-semibold">' + valueHtml + '</dd></div>';
 }
 
-
-// ---------- Kode QR (pola SIMULASI, bukan QRIS sungguhan) ----------
+// --- Generator QR Simulasi ---
 function makeQrSvg(seedText) {
-  const size = 25; // kotak 25 x 25
+  const size = 25;
   let seed = hashText(seedText) || 1;
 
-  // Pembuat angka acak sederhana: seed yang sama selalu menghasilkan pola yang sama
   function nextRandom() {
     seed = seed ^ (seed << 13);
     seed = seed >>> 0;
@@ -73,7 +63,6 @@ function makeQrSvg(seedText) {
     return seed / 4294967296;
   }
 
-  // Tiga pojok dikosongkan untuk "kotak penanda" QR
   function isCornerArea(x, y) {
     const topLeft = x < 8 && y < 8;
     const topRight = x >= size - 8 && y < 8;
@@ -81,7 +70,6 @@ function makeQrSvg(seedText) {
     return topLeft || topRight || bottomLeft;
   }
 
-  // Titik-titik hitam acak
   let dots = '';
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
@@ -94,7 +82,6 @@ function makeQrSvg(seedText) {
     }
   }
 
-  // Kotak penanda di pojok (bingkai 7x7 dengan kotak 3x3 di tengah)
   function cornerMarker(offsetX, offsetY) {
     return '<path fill-rule="evenodd" d="M' + offsetX + ' ' + offsetY + 'h7v7h-7z M' + (offsetX + 1) + ' ' + (offsetY + 1) + 'v5h5v-5z"/>'
       + '<rect x="' + (offsetX + 2) + '" y="' + (offsetY + 2) + '" width="3" height="3"/>';
@@ -106,8 +93,7 @@ function makeQrSvg(seedText) {
     + '<g fill="#141414">' + dots + cornerMarker(0, 0) + cornerMarker(size - 7, 0) + cornerMarker(0, size - 7) + '</g></svg>';
 }
 
-
-// ---------- Tampilan 1: kosong / tidak ditemukan ----------
+// --- Tampilan Kosong ---
 function showEmptyView(missingId) {
   select('#view-empty').classList.remove('hidden');
 
@@ -115,7 +101,6 @@ function showEmptyView(missingId) {
     select('#empty-msg').textContent = 'Pesanan ' + missingId + ' tidak ditemukan di perangkat ini. Periksa kembali kodenya.';
   }
 
-  // Tampilkan sampai 5 pesanan terbaru di perangkat ini
   const orders = Object.values(readOrders()).sort(function (a, b) {
     return b.createdAt - a.createdAt;
   }).slice(0, 5);
@@ -141,9 +126,7 @@ function showEmptyView(missingId) {
 }
 
 
-// ---------- Tampilan 2: detail invoice ----------
-
-// Nomor e-wallet disamarkan: 081234567890 -> 0812•••••890
+// --- Detail Invoice ---
 function maskPhone(phone) {
   if (phone.length <= 6) {
     return phone;
@@ -156,7 +139,6 @@ function showOrderView(order) {
   document.title = 'Pesanan ' + order.id + ' - KancaGem';
   select('#crumb-id').textContent = '#' + order.id;
 
-  // Kartu QRIS
   select('#nmid').textContent = 'ID: NMID' + String(hashText(order.id)).padStart(10, '0').slice(0, 12);
   select('#qr').innerHTML = makeQrSvg(order.id);
   select('#qr-amount').textContent = rupiah(order.total);
@@ -166,21 +148,6 @@ function showOrderView(order) {
     select('#qr-note').textContent = '';
   }
 
-  let acceptedHtml = '';
-  [
-    { label: 'QRIS', id: 'qris' },
-    { label: 'GoPay', id: 'gopay' },
-    { label: 'DANA', id: 'dana' },
-    { label: 'OVO', id: 'ovo' },
-    { label: 'ShopeePay', id: 'shopeepay' },
-    { label: 'BCA', id: '' },
-    { label: "Livin' Mandiri", id: '' },
-    { label: 'BRImo', id: '' },
-  ].forEach(function (item) {
-    acceptedHtml += buildPaymentChip(item.label, item.id, 'rounded border border-line bg-surface px-2 py-1 font-pixel text-[10px]');
-  });
-  select('#accepts').innerHTML = acceptedHtml;
-
   select('#wa-btn').href = 'https://wa.me/?text=' + encodeURIComponent('Halo KancaGem, saya butuh bantuan untuk pesanan ' + order.id);
 
   setupCopyAndDownloadButtons(order);
@@ -188,7 +155,6 @@ function showOrderView(order) {
 
   select('#check-btn').addEventListener('click', startPayment);
 
-  // Tombol "LIHAT STRUK" di kotak koin membuka lagi layar berhasil
   select('#coin-box').addEventListener('click', function (event) {
     if (!event.target.closest('[data-receipt]')) {
       return;
@@ -200,7 +166,6 @@ function showOrderView(order) {
   });
 }
 
-// Tombol salin nomor pesanan & unduh kode QR
 function setupCopyAndDownloadButtons(order) {
   select('#copy-btn').addEventListener('click', async function (event) {
     const button = event.currentTarget;
@@ -216,7 +181,6 @@ function setupCopyAndDownloadButtons(order) {
   });
 
   select('#dl-btn').addEventListener('click', function () {
-    // Buat file SVG sementara lalu "klik" tautan unduhnya
     const file = new Blob([makeQrSvg(order.id)], { type: 'image/svg+xml' });
     const url = URL.createObjectURL(file);
     const link = document.createElement('a');
@@ -231,9 +195,7 @@ function setupCopyAndDownloadButtons(order) {
   });
 }
 
-// Daftar detail pesanan & rincian harga di kolom kanan
 function renderOrderDetails(order) {
-  // Teks dari localStorage selalu lewat escapeHtml() supaya aman
   let userIdLabel = 'User ID';
   let userIdValue = '<span class="font-pixel text-[12px] text-kanca-teal">' + escapeHtml(order.userId) + '</span>';
   if (order.zone) {
@@ -258,7 +220,6 @@ function renderOrderDetails(order) {
   details += buildDetailRow('Waktu Dibuat', '<span class="font-pixel text-[11px] font-normal">' + formatDate(order.createdAt, 'full') + ' WIB</span>');
   select('#detail').innerHTML = details;
 
-  // Rincian harga
   let promoLabel = 'Diskon Promo';
   if (order.promo) {
     promoLabel += ' <span class="ml-1 rounded bg-kanca-coral/30 px-1.5 py-0.5 font-pixel text-[10px] text-kanca-ember">' + escapeHtml(order.promo) + '</span>';
@@ -277,10 +238,7 @@ function renderOrderDetails(order) {
     + '<span class="font-mono text-3xl font-extrabold">' + rupiah(order.total) + '</span></div>';
 }
 
-
-// ---------- Timer & status ----------
-
-// Dipanggil tiap detik: memperbarui hitung mundur
+// --- Timer & Status ---
 function updateTimer() {
   const order = getOrder();
   if (!order) {
@@ -299,7 +257,6 @@ function updateTimer() {
   }
   select('#timer').textContent = timerText;
 
-  // Waktu baru saja habis: kembalikan voucher & gambar ulang layar (sekali saja)
   if (order.status === 'pending' && timeLeft === 0 && !expiryHandled) {
     expiryHandled = true;
     refundExpiredVouchers();
@@ -307,7 +264,6 @@ function updateTimer() {
   }
 }
 
-// Menggambar status pesanan: langkah-langkah, label, QR, kotak koin, tombol
 function drawOrder(order) {
   const status = getDisplayStatus(order);
 
@@ -318,14 +274,12 @@ function drawOrder(order) {
   drawCheckButton(status);
 }
 
-// Tiga langkah di atas: Menunggu bayar -> Diproses -> Berhasil
 function drawSteps(status) {
   const steps = [
     { title: '01. MENUNGGU BAYAR', note: 'Scan QRIS tersedia' },
     { title: '02. SEDANG DIPROSES', note: 'Verifikasi server game' },
     { title: '03. TOP UP BERHASIL', note: 'Item langsung masuk' },
   ];
-  // Berapa langkah yang sedang berjalan untuk tiap status
   const currentStepByStatus = { pending: 0, processing: 1, success: 3, expired: 0 };
   const currentStep = currentStepByStatus[status];
 
@@ -379,7 +333,6 @@ function drawSteps(status) {
   select('#steps').innerHTML = html;
 }
 
-// Label status kecil di kanan atas ringkasan
 function drawStatusChip(status) {
   const chips = {
     pending: { text: 'LIVE_STATUS', color: 'border-kanca-green/50 bg-kanca-green/10 text-kanca-green' },
@@ -392,14 +345,13 @@ function drawStatusChip(status) {
   select('#live').className = 'rounded border px-2 py-0.5 font-pixel text-[10px] ' + chip.color;
 }
 
-// Tulisan di atas gambar QR (kedaluwarsa / lunas)
 function drawQrOverlay(status) {
   const messages = {
     expired: 'KODE KEDALUWARSA',
     processing: 'PEMBAYARAN DITERIMA',
     success: 'LUNAS ✓',
   };
-  const message = messages[status]; // undefined untuk status 'pending'
+  const message = messages[status];
   const overlay = select('#qr-overlay');
 
   overlay.classList.toggle('hidden', !message);
@@ -407,7 +359,6 @@ function drawQrOverlay(status) {
   select('#qr-overlay-text').textContent = message || '';
 }
 
-// Kotak KancaKoin (isinya berbeda untuk tiap status)
 function drawCoinBox(order, status) {
   const box = select('#coin-box');
 
@@ -430,7 +381,6 @@ function drawCoinBox(order, status) {
     return;
   }
 
-  // pending / processing: tampilkan perkiraan koin
   let promoBonus = 0;
   if (order.bonusCoin !== undefined) {
     promoBonus = order.bonusCoin;
@@ -447,7 +397,6 @@ function drawCoinBox(order, status) {
     + '';
 }
 
-// Tombol "CEK STATUS PEMBAYARAN" dan catatan di bawahnya
 function drawCheckButton(status) {
   const buttonTexts = {
     pending: 'CEK STATUS PEMBAYARAN ⟳',
@@ -459,7 +408,6 @@ function drawCheckButton(status) {
   button.disabled = status !== 'pending';
   button.textContent = buttonTexts[status];
 
-  // Catatan kecil di bawah tombol bersifat opsional: kalau dihapus dari HTML, lewati saja
   const note = select('#check-note');
   if (note === null) {
     return;
@@ -475,15 +423,14 @@ function drawCheckButton(status) {
   }
 }
 
-
-// ---------- Layar penuh (memproses & berhasil) ----------
+// --- Overlay Proses & Sukses ---
 function getOverlay() {
   return select('#pay-overlay');
 }
 
 function openOverlay() {
   getOverlay().classList.add('open');
-  document.body.classList.add('pay-lock'); // cegah halaman di belakang ikut bergulir
+  document.body.classList.add('pay-lock');
 }
 
 function closeOverlay() {
@@ -493,7 +440,6 @@ function closeOverlay() {
   document.body.classList.remove('pay-lock');
 }
 
-// Tahapan layar "memproses": nama, lama (ms), keterangan. Total 5 detik, setelah itu otomatis berhasil.
 function getProcessingStages(order) {
   let nicknameNote = '';
   if (order.nickname) {
@@ -515,7 +461,6 @@ function getTotalProcessingTime(order) {
   return total;
 }
 
-// Kerangka layar memproses (isinya diperbarui oleh updateProcessingScreen)
 function renderProcessingScreen(order) {
   let bobClass = 'kg-bob';
   if (prefersReducedMotion()) {
@@ -534,13 +479,11 @@ function renderProcessingScreen(order) {
     </div>`;
 }
 
-// Memperbarui bar kemajuan & daftar tahapan. elapsed = berapa ms sudah berjalan.
 function updateProcessingScreen(order, elapsed) {
   const stages = getProcessingStages(order);
   const totalTime = getTotalProcessingTime(order);
   const percent = Math.min(100, Math.round((elapsed / totalTime) * 100));
 
-  // Bar kemajuan (12 kotak)
   const bars = selectAll('#pp-bar i');
   const filledBars = Math.round((percent / 100) * bars.length);
   bars.forEach(function (bar, index) {
@@ -548,7 +491,6 @@ function updateProcessingScreen(order, elapsed) {
   });
   select('#pp-pct').textContent = percent;
 
-  // Daftar tahapan: selesai (✓), sedang jalan (▮), menunggu (○)
   let html = '';
   let stageStart = 0;
   stages.forEach(function (stage) {
@@ -591,7 +533,6 @@ function updateProcessingScreen(order, elapsed) {
   select('#pp-stages').innerHTML = html;
 }
 
-// Menjalankan layar memproses sampai selesai
 function runProcessing(order) {
   renderProcessingScreen(order);
   openOverlay();
@@ -599,7 +540,6 @@ function runProcessing(order) {
 
   const totalTime = getTotalProcessingTime(order);
 
-  // Dipanggil tiap 0,12 detik
   function step() {
     const latest = getOrder();
     if (!latest) {
@@ -607,7 +547,6 @@ function runProcessing(order) {
       return;
     }
     if (latest.status === 'success') {
-      // Sudah diselesaikan di tab lain
       clearInterval(processingTimer);
       closeOverlay();
       drawOrder(latest);
@@ -630,7 +569,6 @@ function runProcessing(order) {
   getOverlay().focus({ preventScroll: true });
 }
 
-// Tombol CEK STATUS PEMBAYARAN (QRIS): anggap pembayaran masuk, lalu mulai memproses
 function startPayment() {
   const order = getOrder();
   if (!order || order.status !== 'pending' || isOrderExpired(order)) {
@@ -656,7 +594,6 @@ function startPayment() {
   }, 300);
 }
 
-// Pesanan selesai: tandai berhasil, beri koin (sekali saja), tampilkan layar berhasil
 function finishOrder() {
   const order = getOrder();
   if (!order || order.status === 'success') {
@@ -666,17 +603,14 @@ function finishOrder() {
   order.finishedAt = Date.now();
   saveOrder(order);
 
-  grantOrderCoins(order.id); // aman dipanggil berkali-kali, koin hanya masuk sekali
+  grantOrderCoins(order.id);
 
   const finished = getOrder();
   drawOrder(finished);
   showSuccessScreen(finished, true);
 }
 
-
-// ---------- Layar berhasil ----------
-
-// Hujan confetti kecil (dilewati kalau animasi dikurangi)
+// --- Layar Berhasil ---
 function buildConfetti() {
   if (prefersReducedMotion()) {
     return '';
@@ -694,43 +628,34 @@ function buildConfetti() {
   return '<div class="confetti" aria-hidden="true">' + pieces + '</div>';
 }
 
-// Baris kecil "label ... nilai" di kartu struk
 function buildReceiptRow(label, valueHtml) {
   return '<div class="flex justify-between gap-4"><dt class="text-muted">' + label + '</dt>'
     + '<dd class="min-w-0 break-words text-right font-semibold">' + valueHtml + '</dd></div>';
 }
 
-// Baris rincian koin: "Dari pembelian ... +30"
 function buildCoinRow(label, amount) {
   return '<div class="flex justify-between"><span class="text-muted">' + label + '</span><b class="font-mono">+' + amount + '</b></div>';
 }
 
-// Blok kemajuan level di kartu hadiah
 function buildLevelBlock(level) {
   if (level.next === null) {
-    return '<p class="mt-3 font-pixel text-[10px]">LEVEL ' + level.lv + ' ' + level.name + ' · LEVEL MAKSIMAL</p>'
-      + '<p class="mt-1 text-[12px] text-muted">Bonus koin +' + Math.round(level.bonus * 100) + '% aktif di semua pembelian.</p>';
+    return '';
   }
-  return '<div class="mt-3 flex justify-between font-pixel text-[10px]"><span>LEVEL ' + level.lv + ' ' + level.name + '</span>'
-    + '<span class="text-muted">' + formatNumber(level.life) + ' / ' + formatNumber(level.next.min) + '</span></div>'
-    + '<div class="mt-1.5 h-2.5 overflow-hidden rounded-full bg-kanca-coral/30"><div class="h-full rounded-full bg-kanca-coral" style="width:' + Math.round(level.progress * 100) + '%"></div></div>'
-    + '<p class="mt-1.5 text-[12px] text-muted">' + formatNumber(level.remaining) + ' koin lagi menuju Level ' + level.next.lv + ' ' + level.next.name
-    + ' (bonus koin +' + Math.round(level.next.bonus * 100) + '%).</p>';
+  return '<div class="mt-3 flex justify-between font-pixel text-[10px]"><span>MENUJU LEVEL ' + level.next.lv + '</span>'
+    + '<span class="text-muted">' + formatNumber(level.remaining) + ' koin lagi</span></div>'
+    + '<div class="mt-1.5 h-2 overflow-hidden rounded-full bg-kanca-coral/30"><div class="h-full rounded-full bg-kanca-coral" style="width:' + Math.round(level.progress * 100) + '%"></div></div>';
 }
 
-// Kalimat tentang voucher yang bisa ditukar
 function buildGoalText(goal) {
-  const sentences = [];
   if (goal.best) {
-    sentences.push('' + rupiah(goal.best.amount) + '.');
+    return 'Cukup untuk tukar voucher ' + rupiah(goal.best.amount) + '.';
   }
   if (goal.upcoming) {
-    sentences.push('' + formatNumber(goal.missing) + ' ' + rupiah(goal.upcoming.amount) + '.');
+    return formatNumber(goal.missing) + ' koin lagi untuk voucher ' + rupiah(goal.upcoming.amount) + '.';
   }
-  return sentences.join(' ');
+  return '';
 }
 
-// isFresh = true kalau baru saja selesai (pakai confetti & animasi hitung koin)
 function showSuccessScreen(order, isFresh) {
   clearInterval(processingTimer);
 
@@ -740,7 +665,6 @@ function showSuccessScreen(order, isFresh) {
   const goal = getNextGoal();
   const topUpAgainUrl = 'topup.html?game=' + encodeURIComponent(order.slug);
 
-  // Kelas animasi (hanya untuk pesanan yang baru selesai)
   let riseClass = '';
   let popClass = '';
   let riseDelay = '';
@@ -756,23 +680,28 @@ function showSuccessScreen(order, isFresh) {
     }
   }
 
-  // Bagian-bagian kartu hadiah
-  let levelBonusRow = '';
-  if (reward.levelBonus) {
-    levelBonusRow = buildCoinRow('Bonus Level ' + (reward.levelBefore || level.lv), reward.levelBonus);
+  let breakdownRows = '';
+  if (reward.levelBonus || reward.promoBonus) {
+    breakdownRows += buildCoinRow('Dari pembelian', reward.base);
+    if (reward.levelBonus) {
+      breakdownRows += buildCoinRow('Bonus Level ' + (reward.levelBefore || level.lv), reward.levelBonus);
+    }
+    if (reward.promoBonus) {
+      breakdownRows += buildCoinRow('Bonus promo', reward.promoBonus);
+    }
   }
-  let promoBonusRow = '';
-  if (reward.promoBonus) {
-    promoBonusRow = buildCoinRow('Bonus promo', reward.promoBonus);
+  let bonusActiveRow = '';
+  if (level.bonus > 0) {
+    bonusActiveRow = '<div class="flex justify-between"><span class="text-muted">Bonus level aktif</span><b class="font-mono text-kanca-ember">+' + Math.round(level.bonus * 100) + '%</b></div>';
   }
   let levelUpNotice = '';
   if (reward.levelUp) {
-    levelUpNotice = '<p class="mt-3 rounded-lg border border-kanca-green/50 bg-kanca-green/10 px-3 py-2 font-pixel text-[11px] text-kanca-green">▲ LEVEL UP! Kamu naik ke Level ' + reward.levelAfter + '. Bonus koin makin besar.</p>';
+    levelUpNotice = '<p class="mt-3 rounded-lg border border-kanca-green/40 bg-kanca-green/10 px-3 py-1.5 font-pixel text-[10px] text-kanca-green">▲ LEVEL UP! Sekarang Level ' + reward.levelAfter + ' ' + level.name + '</p>';
   }
   let goalNotice = '';
   const goalText = buildGoalText(goal);
   if (goalText !== '') {
-    goalNotice = '<p class="mt-3 rounded-lg bg-surface/70 px-3 py-2 text-[12px]">' + goalText + '</p>';
+    goalNotice = '<p class="mt-2.5 text-[12px] text-muted">' + goalText + '</p>';
   }
 
   let zoneSuffix = '';
@@ -804,14 +733,13 @@ function showSuccessScreen(order, isFresh) {
       <section class="pxl-card grad-soft border-kanca-coral/70 p-5 ${riseClass}" style="${riseDelay}">
         <div class="flex items-center justify-between gap-2">
           <p class="font-pixel text-[11px] text-kanca-ember">HADIAH KANCAKOIN</p>
-          <span class="rounded border border-kanca-coral bg-kanca-coral/30 px-2 py-0.5 font-pixel text-[10px]">LEVEL ${level.lv}</span>
+          <span class="rounded border border-kanca-coral bg-kanca-coral/30 px-2 py-0.5 font-pixel text-[10px]">LEVEL ${level.lv} · ${level.name}</span>
         </div>
         <p class="mt-2 flex items-baseline gap-2"><span class="font-pixel text-4xl">+<span id="sc-count">${startCount}</span></span><span class="font-pixel text-[11px] text-kanca-ember">KOIN</span></p>
-        <div class="mt-3 space-y-1 border-t border-line pt-3 text-[12px]">
-          ${buildCoinRow('Dari pembelian', reward.base)}
-          ${levelBonusRow}
-          ${promoBonusRow}
-          <div class="flex justify-between border-t border-dashed border-line pt-1.5"><span class="text-muted">Saldo sekarang</span><b class="font-mono">${formatNumber(getCoins())} koin</b></div>
+        <div class="mt-3 space-y-1.5 border-t border-line pt-3 text-[12px]">
+          ${breakdownRows}
+          <div class="flex justify-between"><span class="text-muted">Saldo sekarang</span><b class="font-mono">${formatNumber(getCoins())} koin</b></div>
+          ${bonusActiveRow}
         </div>
         ${levelUpNotice}
         ${buildLevelBlock(level)}
@@ -835,7 +763,6 @@ function showSuccessScreen(order, isFresh) {
   }
 }
 
-// Angka koin "berhitung naik" dari 0 sampai total dalam 0,9 detik
 function animateCoinCounter(totalCoins) {
   const counter = select('#sc-count');
 
@@ -849,7 +776,7 @@ function animateCoinCounter(totalCoins) {
 
   function frame(now) {
     const progress = Math.min(1, (now - startTime) / duration);
-    const eased = 1 - Math.pow(1 - progress, 3); // melambat di akhir
+    const eased = 1 - Math.pow(1 - progress, 3);
     if (counter.isConnected) {
       counter.textContent = Math.round(totalCoins * eased);
     }
@@ -860,10 +787,8 @@ function animateCoinCounter(totalCoins) {
   requestAnimationFrame(frame);
 }
 
-
-// ---------- Mulai ----------
+// --- Init ---
 function startInvoicePage() {
-  // Form lacak (ada di dua tampilan)
   selectAll('.track-form').forEach(function (form) {
     form.addEventListener('submit', function (event) {
       event.preventDefault();
@@ -874,8 +799,7 @@ function startInvoicePage() {
     });
   });
 
-  // Tutup layar berhasil dengan tombol Escape atau klik di luar kartu.
-  // (Layar "memproses" tidak bisa ditutup: tombol #sc-close belum ada.)
+  // Tutup layar berhasil via Escape / klik backdrop (kecuali layar memproses)
   document.addEventListener('keydown', function (event) {
     const isOpen = getOverlay().classList.contains('open');
     if (event.key === 'Escape' && isOpen && select('#sc-close')) {
@@ -902,7 +826,6 @@ function startInvoicePage() {
   drawOrder(getOrder());
   setInterval(updateTimer, 1000);
 
-  // Halaman dimuat ulang saat sedang memproses: lanjutkan dari tahap terakhir
   if (order.status === 'processing') {
     if (!order.processingAt) {
       order.processingAt = Date.now();

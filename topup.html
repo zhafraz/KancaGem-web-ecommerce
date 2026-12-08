@@ -84,12 +84,12 @@
             <select id="voucher-select" class="mt-2 h-10 w-full rounded-lg border-2 border-line bg-sub px-2 text-[13px] outline-none focus:border-kanca-coral"></select>
           </div>
 
-          <div class="mt-4 rounded-lg bg-kanca-teal/10 p-3">
+          <!-- <div class="mt-4 rounded-lg bg-kanca-teal/10 p-3">
             <div class="flex items-start gap-3">
               <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-kanca-coral font-pixel text-xs text-navy">K</span>
               <div class="text-xs"><p class="font-pixel text-[10px]">ESTIMASI +<span id="s-coin">0</span> KANCAKOIN</p><p class="mt-0.5 text-muted"><span id="s-coin-note">Tukar jadi voucher diskon di halaman Promo.</span> Saldo kamu: <b id="s-balance" class="text-ink">0</b> koin.</p></div>
             </div>
-          </div>
+          </div> -->
 
           <div class="mt-4 space-y-1.5 text-[13px]">
             <div class="flex justify-between"><span class="text-muted">Harga Normal</span><span id="s-price">-</span></div>
@@ -117,7 +117,7 @@
     </div>
   </main>
 
-  <!-- Bar total (hanya ponsel/tablet): ringkasan ada di bawah halaman -->
+  <!-- Bar total mobile -->
   <div id="mobile-bar" class="fixed inset-x-0 bottom-0 z-30 border-t-2 border-line bg-surface/95 px-4 py-3 backdrop-blur lg:hidden">
     <div class="mx-auto flex max-w-page items-center justify-between gap-3">
       <div class="min-w-0"><p class="truncate font-pixel text-[10px] text-muted" id="m-item">PILIH NOMINAL</p><p id="m-total" class="text-xl font-extrabold leading-tight font-mono">Rp 0</p></div>
@@ -126,8 +126,6 @@
   </div>
 
   <div id="site-footer" class="pb-16 lg:pb-0"></div>
-
-  <!-- Urutan JS: pembantu -> data -> reward -> kerangka -> efek -> file khusus halaman -->
   <script src="js/utils.js"></script>
   <script src="js/data.js"></script>
   <script src="js/reward.js"></script>

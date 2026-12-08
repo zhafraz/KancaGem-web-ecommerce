@@ -1,6 +1,6 @@
-let authMode = 'login';   // 'login' atau 'register'
+let authMode = 'login';
 
-// Status pesanan untuk tampilan riwayat
+// --- Riwayat & Profil ---
 function getOrderStatus(order) {
   if (order.status === 'pending' && Date.now() > order.expiresAt) {
     return 'expired';
@@ -8,7 +8,6 @@ function getOrderStatus(order) {
   return order.status;
 }
 
-// Daftar pesanan terbaru di perangkat ini
 function renderOrderHistory() {
   const statusColors = {
     pending: 'text-kanca-ember',
@@ -46,7 +45,6 @@ function renderOrderHistory() {
   select('#m-orders').innerHTML = html;
 }
 
-// Menampilkan formulir masuk (belum login) atau profil (sudah login)
 function renderAccountView() {
   const user = readStorage('kg-user', null);
 
@@ -56,8 +54,9 @@ function renderAccountView() {
     return;
   }
 
-  select('#m-av').textContent = user.name[0].toUpperCase();
-  select('#m-name').textContent = user.name;
+  const displayName = user.name || 'Gamer';
+  select('#m-av').textContent = displayName[0].toUpperCase();
+  select('#m-name').textContent = displayName;
   select('#m-email').textContent = user.email;
   select('#m-coins').textContent = formatNumber(getCoins());
 
@@ -73,7 +72,7 @@ function renderAccountView() {
 }
 
 
-// ---------- Tab "Masuk" / "Daftar" ----------
+// --- Tab & Form Auth ---
 function setupAuthTabs() {
   selectAll('[data-mode]').forEach(function (button) {
     button.addEventListener('click', function () {
@@ -93,7 +92,6 @@ function setupAuthTabs() {
   });
 }
 
-// Formulir masuk / daftar
 function setupAuthForm() {
   select('#auth-form').addEventListener('submit', function (event) {
     event.preventDefault();
@@ -113,17 +111,15 @@ function setupAuthForm() {
       return;
     }
 
-    // Akun baru dibuat otomatis kalau emailnya belum pernah dipakai
     const users = readStorage('kg-users', {});
     if (!users[email]) {
-      // Nama default diambil dari bagian depan email
       let fallbackName = email.split('@')[0].replace(/[._-]+/g, ' ').trim().slice(0, 24);
       if (fallbackName === '') {
         fallbackName = 'Gamer';
       }
       users[email] = { name: name || fallbackName, email: email };
     } else if (authMode === 'register' && name) {
-      users[email].name = name; // daftar ulang dengan nama baru
+      users[email].name = name;
     }
 
     writeStorage('kg-users', users);
@@ -132,13 +128,13 @@ function setupAuthForm() {
   });
 }
 
-// Keluar, salin kode referral, dan klaim kode teman
+// --- Aksi Profil ---
 function setupProfileButtons() {
   select('#logout').addEventListener('click', function () {
     try {
       localStorage.removeItem('kg-user');
     } catch (error) {
-      // abaikan: penyimpanan tidak tersedia
+      // Storage tidak tersedia
     }
     location.href = 'index.html';
   });
@@ -164,17 +160,15 @@ function setupProfileButtons() {
     const result = claimReferralCode(select('#ref-in').value, email);
     if (result.ok) {
       select('#ref-msg').textContent = 'Berhasil! +' + result.coins + ' KancaKoin masuk ke saldomu.';
-      renderAccountView(); // saldo di profil ikut diperbarui
+      renderAccountView();
     } else {
       select('#ref-msg').textContent = result.reason;
     }
   });
 }
 
-
-// ---------- Mulai ----------
+// --- Init ---
 function startAccountPage() {
-  // Tautan lama akun.html#referral: referral sekarang punya halaman sendiri
   if (location.hash === '#referral') {
     location.replace('referral.html');
     return;

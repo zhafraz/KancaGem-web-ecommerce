@@ -1,4 +1,3 @@
-// Paket langganan Mobile Legends untuk kalkulator langganan
 const SUBSCRIPTION_PASSES = [
   { name: 'Weekly Diamond Pass', price: 28500, days: 7, normalPrice: 32000 },
   { name: 'Twilight Pass', price: 145000, days: 30, normalPrice: 150000 },
@@ -6,12 +5,9 @@ const SUBSCRIPTION_PASSES = [
   { name: 'Starlight Member Plus', price: 295000, days: 30, normalPrice: 310000 },
 ];
 
-let currentToolId = 'winrate';   // kalkulator yang sedang dibuka
+let currentToolId = 'winrate';
 
-
-// ---------- Fungsi pembantu ----------
-
-// Format angka desimal gaya Indonesia, maksimal 2 angka di belakang koma
+// --- Pembantu ---
 function formatDecimal(number, maxDecimals) {
   if (maxDecimals === undefined) {
     maxDecimals = 2;
@@ -19,7 +15,6 @@ function formatDecimal(number, maxDecimals) {
   return Number(number).toLocaleString('id-ID', { maximumFractionDigits: maxDecimals });
 }
 
-// Satu baris hasil. highlight = true -> ditebalkan & dibesarkan
 function buildResultRow(label, value, highlight) {
   let valueClass = '';
   if (highlight) {
@@ -30,9 +25,7 @@ function buildResultRow(label, value, highlight) {
     + '<b class="' + valueClass + '">' + value + '</b></div>';
 }
 
-
-// ---------- Rumus tiap kalkulator ----------
-
+// --- Rumus Kalkulator ---
 function calculateWinrate(values) {
   const totalMatch = values.match;
   const currentRate = values.rate;
@@ -47,7 +40,6 @@ function calculateWinrate(values) {
 
   const currentWins = (totalMatch * currentRate) / 100;
 
-  // Berapa kali menang berturut-turut supaya winrate mencapai target?
   let winsNeeded = 0;
   if (targetRate > currentRate) {
     winsNeeded = Math.ceil((targetRate * totalMatch - 100 * currentWins) / (100 - targetRate));
@@ -75,7 +67,6 @@ function calculateKillDeath(values) {
     return 'Isi total match &gt; 0.';
   }
 
-  // Kalau belum pernah mati, K/D dianggap sama dengan jumlah kill
   let killDeathRatio = kills;
   if (deaths > 0) {
     killDeathRatio = kills / deaths;
@@ -102,9 +93,8 @@ function calculateSpin(values) {
     return 'Rate drop harus di antara 0 dan 100%.';
   }
 
-  const missChance = 1 - dropRate / 100; // peluang GAGAL pada satu spin
+  const missChance = 1 - dropRate / 100;
 
-  // Berapa spin supaya peluang dapat minimal 1 item mencapai "chance"?
   function spinsForChance(chance) {
     return Math.ceil(Math.log(1 - chance) / Math.log(missChance));
   }
@@ -121,7 +111,6 @@ function calculateSpin(values) {
   return html;
 }
 
-// Jumlah unit dari nama item, contoh: "1.090 Genesis Crystals" -> 1090
 function getUnitAmount(item) {
   const firstWord = item.name.split(' ')[0];
   return Number(firstWord.replace(/\./g, ''));
@@ -130,7 +119,6 @@ function getUnitAmount(item) {
 function calculateNominal(values) {
   const game = findGame(values.game);
 
-  // Kumpulkan semua nominal bertulisan angka (abaikan paket seperti "Weekly Pass")
   const items = [];
   Object.values(productsFor(game)).forEach(function (tabItems) {
     tabItems.forEach(function (item) {
@@ -143,7 +131,6 @@ function calculateNominal(values) {
     return 'Game ini belum punya paket bernominal.';
   }
 
-  // Paket dengan harga per unit paling murah
   let cheapestPerUnit = items[0];
   items.forEach(function (item) {
     if (item.price / item.unitAmount < cheapestPerUnit.price / cheapestPerUnit.unitAmount) {
@@ -151,7 +138,6 @@ function calculateNominal(values) {
     }
   });
 
-  // Paket termahal yang masih muat di budget
   let biggestAffordable = null;
   items.forEach(function (item) {
     if (item.price <= values.budget) {
@@ -170,7 +156,6 @@ function calculateNominal(values) {
   }
   html += buildResultRow('Paling hemat per unit', cheapestPerUnit.name + ' (' + rupiah(Math.round(cheapestPerUnit.price / cheapestPerUnit.unitAmount)) + '/unit)');
 
-  // Daftar semua paket dengan tanda ✓ (muat) atau ✗ (tidak muat)
   html += '<div class="mt-3 grid gap-1 text-[12px] text-muted">';
   items.forEach(function (item) {
     let mark = '✗';
@@ -194,7 +179,7 @@ function calculateSubscription(values) {
 }
 
 
-// ---------- Daftar kalkulator ----------
+// --- Daftar Kalkulator ---
 const TOOLS = {
   winrate: {
     title: 'Kalkulator Winrate',
@@ -259,9 +244,7 @@ const TOOLS = {
 };
 
 
-// ---------- Menampilkan kalkulator ----------
-
-// Membaca isi satu kolom: angka (minimal 0) atau teks pilihan
+// --- Render Kalkulator ---
 function readFieldValue(key) {
   const element = select('#f-' + key);
   if (element.tagName === 'SELECT') {
@@ -270,7 +253,6 @@ function readFieldValue(key) {
   return Math.max(0, parseFloat(element.value) || 0);
 }
 
-// Membaca semua kolom, menghitung, dan menampilkan hasil
 function runCalculation() {
   const tool = TOOLS[currentToolId];
   const values = {};
@@ -301,7 +283,6 @@ function buildFieldHtml(field) {
   return '<div><label for="f-' + field.key + '" class="font-pixel text-[10px] text-muted">' + field.label.toUpperCase() + '</label>' + inputHtml + '</div>';
 }
 
-// Membuka kalkulator dengan id tertentu (id tidak dikenal -> winrate)
 function showTool(toolId) {
   if (TOOLS[toolId]) {
     currentToolId = toolId;
@@ -310,7 +291,6 @@ function showTool(toolId) {
   }
   const tool = TOOLS[currentToolId];
 
-  // Tab di atas
   let tabsHtml = '';
   Object.keys(TOOLS).forEach(function (id) {
     let stateClass = 'bg-surface hover:bg-sub';
@@ -325,22 +305,19 @@ function showTool(toolId) {
   select('#tool-title').textContent = tool.title;
   select('#tool-desc').textContent = tool.description;
 
-  // Kolom isian
   let formHtml = '';
   tool.fields.forEach(function (field) {
     formHtml += buildFieldHtml(field);
   });
   select('#tool-form').innerHTML = formHtml;
 
-  // Hitung ulang setiap kali ada isian yang berubah
   selectAll('#tool-form input, #tool-form select').forEach(function (element) {
     element.addEventListener('input', runCalculation);
   });
   runCalculation();
 }
 
-
-// ---------- Mulai ----------
+// --- Init ---
 window.addEventListener('hashchange', function () {
   showTool(location.hash.slice(1));
 });

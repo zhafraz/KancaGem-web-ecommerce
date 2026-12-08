@@ -1,10 +1,9 @@
-// Pilihan penyaring daftar promo
+// --- Filter & Toast ---
 const promoFilter = {
-  game: 'all',   // 'all' atau slug game
-  kind: 'all',   // 'all' | 'diskon' | 'cashback' | 'event'
+  game: 'all',
+  kind: 'all',
 };
 
-// Nama tab yang lebih rapi untuk beberapa game
 const PROMO_TAB_NAMES = {
   'wuthering-waves': 'Wuthering Waves',
   'honkai-star-rail': 'Honkai: Star Rail',
@@ -22,7 +21,6 @@ function getPromoTabName(slug) {
   return slug;
 }
 
-// Teks kecil yang muncul sebentar di bawah layar
 let toastTimer = null;
 function showToast(message) {
   const toast = select('#toast');
@@ -35,29 +33,14 @@ function showToast(message) {
   }, 2600);
 }
 
-
-// ---------- Dompet KancaKoin ----------
+// --- Dompet KancaKoin ---
 function renderWallet() {
   const coins = getCoins();
   const level = getLevel();
-  const goal = getNextGoal();
 
   select('#w-coins').textContent = formatNumber(coins);
   select('#w-level').textContent = '[MEMBER LEVEL ' + level.lv + ' · ' + level.name + ']';
 
-  // Kalimat target tukar koin berikutnya
-  let goalHtml = '';
-  if (goal.best) {
-    goalHtml = 'Cukup untuk voucher <b class="text-ink">' + rupiah(goal.best.amount) + '</b>';
-    if (goal.upcoming) {
-      goalHtml += ' · ' + formatNumber(goal.missing) + ' koin lagi untuk ' + rupiah(goal.upcoming.amount);
-    }
-  } else {
-    goalHtml = 'Butuh <b class="text-ink">' + formatNumber(goal.missing) + '</b> koin lagi untuk voucher pertama (' + rupiah(goal.upcoming.amount) + ')';
-  }
-  select('#w-next').innerHTML = goalHtml;
-
-  // Bar kemajuan menuju level berikutnya
   if (level.next) {
     select('#w-prog-label').innerHTML = 'Progress ke <b class="text-ink">Level ' + level.next.lv + '</b> (+' + Math.round(level.next.bonus * 100) + '% bonus koin)';
     select('#w-prog-num').textContent = formatNumber(level.life) + ' / ' + formatNumber(level.next.min);
@@ -69,10 +52,8 @@ function renderWallet() {
   select('#t-balance').textContent = formatNumber(coins);
 }
 
-
-// ---------- Daftar promo ----------
+// --- Daftar Promo ---
 function renderPromoTabs() {
-  // Satu tab per game yang punya promo, ditambah tab "Semua Game"
   const slugs = [];
   PROMOS.forEach(function (promo) {
     if (!slugs.includes(promo.game)) {
@@ -130,7 +111,6 @@ function buildPromoCard(promo) {
 }
 
 function renderPromos() {
-  // Hanya promo yang belum berakhir dan cocok dengan penyaring
   const visiblePromos = PROMOS.filter(function (promo) {
     const isActive = promo.until > Date.now();
     const matchesGame = promoFilter.game === 'all' || promo.game === promoFilter.game;
@@ -151,7 +131,6 @@ function renderPromos() {
   });
   select('#promo-grid').innerHTML = html;
 
-  // Tombol salin kode
   selectAll('[data-copy]').forEach(function (button) {
     button.addEventListener('click', async function () {
       const code = button.dataset.copy;
@@ -165,8 +144,7 @@ function renderPromos() {
   });
 }
 
-
-// ---------- Tukar koin jadi voucher ----------
+// --- Tukar Koin ---
 function renderVoucherTiers() {
   const coins = getCoins();
   let html = '';
@@ -239,7 +217,7 @@ function redeemTier(tierIndex) {
 }
 
 
-// ---------- Voucher milik pengguna ----------
+// --- Voucher Saya ---
 function renderMyVouchers() {
   const vouchers = getVouchers();
   select('#v-count').textContent = vouchers.length + ' AKTIF';
@@ -270,7 +248,7 @@ function renderMyVouchers() {
 }
 
 
-// ---------- Riwayat koin ----------
+// --- Riwayat Koin ---
 function renderCoinLog() {
   const typeLabels = {
     welcome: 'Bonus awal',
@@ -311,7 +289,7 @@ function renderCoinLog() {
 }
 
 
-// ---------- Daftar level ----------
+// --- Level Member ---
 function renderLevelCards() {
   const currentLevel = getLevel();
   let html = '';
@@ -353,9 +331,7 @@ function renderLevelCards() {
 }
 
 
-// ---------- Mulai ----------
-
-// Menggambar ulang bagian yang bergantung pada saldo koin & voucher
+// --- Init ---
 function renderAll() {
   renderWallet();
   renderVoucherTiers();
@@ -369,8 +345,11 @@ select('#promo-type').addEventListener('change', function (event) {
   renderPromos();
 });
 
-// Saldo bisa berubah dari tab lain; ikut diperbarui
 window.addEventListener('kg-reward', renderAll);
+
+selectAll('[data-coin-rate]').forEach(function (element) {
+  element.textContent = formatNumber(COIN_RATE);
+});
 
 renderAll();
 renderPromoTabs();

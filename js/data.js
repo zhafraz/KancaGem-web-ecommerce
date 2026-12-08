@@ -1,7 +1,8 @@
 const CATEGORIES = ['MOBA', 'Battle Royale & FPS', 'RPG & Anime', 'Casual & Strategi'];
 
+// --- Data Game ---
 const GAMES = [
-  // --- MOBA ---
+  // MOBA
   { slug: 'mobile-legends', code: 'MLBB', name: 'Mobile Legends', dev: 'Moonton', price: 1900, cat: 'MOBA', top: true },
   { slug: 'arena-of-valor', code: 'AOV', name: 'Arena of Valor', dev: 'Garena', price: 9300, cat: 'MOBA' },
   { slug: 'league-of-legends', code: 'LOL', name: 'League of Legends PC', dev: 'Riot Games', price: 64500, cat: 'MOBA' },
@@ -9,7 +10,7 @@ const GAMES = [
   { slug: 'honor-of-kings', code: 'HOK', name: 'Honor of Kings', dev: 'Level Infinite', price: 11000, cat: 'MOBA' },
   { slug: 'pokemon-unite', code: 'UNITE', name: 'Pokémon UNITE', dev: 'TiMi Studio', price: 15000, cat: 'MOBA' },
 
-  // --- Battle Royale & FPS ---
+  // Battle Royale & FPS
   { slug: 'free-fire', code: 'FF', name: 'Free Fire', dev: 'Garena', price: 1000, cat: 'Battle Royale & FPS', top: true },
   { slug: 'free-fire-max', code: 'FF-MAX', name: 'Free Fire Max', dev: 'Garena', price: 1200, cat: 'Battle Royale & FPS' },
   { slug: 'pubg-mobile', code: 'PUBGM', name: 'PUBG Mobile', dev: 'Level Infinite', price: 18500, cat: 'Battle Royale & FPS', top: true },
@@ -17,7 +18,7 @@ const GAMES = [
   { slug: 'call-of-duty-mobile', code: 'CODM', name: 'Call of Duty Mobile', dev: 'Garena', price: 4900, cat: 'Battle Royale & FPS', top: true },
   { slug: 'valorant', code: 'VAL', name: 'Valorant', dev: 'Riot Games', price: 59500, cat: 'Battle Royale & FPS', top: true },
 
-  // --- RPG & Anime ---
+  // RPG & Anime
   { slug: 'genshin-impact', code: 'GI', name: 'Genshin Impact', dev: 'HoYoverse', price: 16000, cat: 'RPG & Anime', top: true },
   { slug: 'honkai-star-rail', code: 'HSR', name: 'Honkai: Star Rail', dev: 'HoYoverse', price: 16000, cat: 'RPG & Anime' },
   { slug: 'wuthering-waves', code: 'WW', name: 'Wuthering Waves', dev: 'Kuro Games', price: 16000, cat: 'RPG & Anime' },
@@ -25,7 +26,7 @@ const GAMES = [
   { slug: 'honkai-impact-3rd', code: 'HI3', name: 'Honkai Impact 3rd', dev: 'HoYoverse', price: 16000, cat: 'RPG & Anime' },
   { slug: 'blue-archive', code: 'BA', name: 'Blue Archive', dev: 'Nexon', price: 16000, cat: 'RPG & Anime' },
 
-  // --- Casual & Strategi ---
+  // Casual & Strategi
   { slug: 'roblox', code: 'RBX', name: 'Roblox', dev: 'Roblox Corp.', price: 16000, cat: 'Casual & Strategi', top: true },
   { slug: 'brawl-stars', code: 'BRAWL', name: 'Brawl Stars', dev: 'Supercell', price: 15000, cat: 'Casual & Strategi' },
   { slug: 'clash-of-clans', code: 'COC', name: 'Clash of Clans', dev: 'Supercell', price: 15000, cat: 'Casual & Strategi' },
@@ -34,29 +35,24 @@ const GAMES = [
   { slug: 'minecraft', code: 'MC', name: 'Minecraft', dev: 'Mojang', price: 39000, cat: 'Casual & Strategi' },
 ];
 
-// Cari satu game berdasarkan slug-nya. Hasilnya undefined kalau tidak ada.
 function findGame(slug) {
   return GAMES.find(function (game) {
     return game.slug === slug;
   });
 }
 
-
-// ---------- Merek & logo ----------
+// --- Merek & Aset ---
 const BRAND = {
   name: 'KANCAGEM',
   tagline: 'TOP UP GAME',
-  logo: 'assets/logo/logo-mark.png',      // maskot (kepala): header, footer, layar bayar
-  logoFull: 'assets/logo/logo-full.png',  // logo lengkap dengan tulisan KANCAGEM
+  logo: 'assets/logo/logo-mark.png',
+  logoFull: 'assets/logo/logo-full.png',
 };
 
-// Cover game ada di assets/games/<slug>.webp (480 px).
 function coverOf(game) {
   return 'assets/games/' + game.slug + '.webp';
 }
 
-// Tag <img> cover game. Kalau file gambar tidak ada, <img> dihapus dan
-// placeholder berkode (misalnya [MLBB]) yang terlihat.
 function coverImg(game) {
   return '<img src="' + coverOf(game) + '" alt="' + game.name + '"'
     + ' loading="lazy" decoding="async" width="480" height="480"'
@@ -64,13 +60,11 @@ function coverImg(game) {
     + ' style="image-rendering:auto" onerror="this.remove()" />';
 }
 
-
-// ---------- Beranda: slide hero & pembelian terakhir ----------
+// --- Banner Hero & Hi-Score ---
 const HERO_SLIDES = [
-  // image = foto di kanan banner | fit: 'contain' (utuh, untuk logo) atau 'cover' (memenuhi kotak, untuk foto)
-  { tag: 'BONUS STAGE', title: 'KODE <span class="text-kanca-ember">KANCABONUS</span><br>HEMAT 8%', href: 'promo.html', code: 'PROMO_GFX', image: BRAND.logoFull, fit: 'contain' },
-  { tag: 'TOP GAME', title: 'DIAMOND <span class="text-kanca-ember">MLBB</span><br>MULAI RP 1.900', href: 'topup.html?game=mobile-legends', code: 'MLBB_GFX', image: 'assets/games/mobile-legends.webp', fit: 'cover' },
-  { tag: 'EVENT', title: 'TUKAR <span class="text-kanca-ember">KANCAKOIN</span><br>JADI POTONGAN', href: 'promo.html#kancakoin', code: 'COIN_GFX', image: BRAND.logo, fit: 'contain' },
+  { tag: 'BONUS STAGE', title: 'KODE <span class="text-kanca-ember">KANCABONUS</span><br>HEMAT 8%', href: 'promo.html', image: 'assets/banner/Promo1.png', alt: 'Promo Layanan Top Up Resmi Garena KancaGem' },
+  { tag: 'TOP GAME', title: 'DIAMOND <span class="text-kanca-ember">MLBB</span><br>MULAI RP 1.900', href: 'topup.html?game=mobile-legends', image: 'assets/banner/Promo2.jpg', alt: 'Promo Diamond MLBB Mulai Rp 1.900 KancaGem' },
+  { tag: 'EVENT', title: 'TUKAR <span class="text-kanca-ember">KANCAKOIN</span><br>JADI POTONGAN', href: 'promo.html#kancakoin', image: 'assets/banner/Promo3.png', alt: 'Promo Tukar KancaKoin Jadi Voucher Diskon KancaGem' },
 ];
 
 const RECENT_ORDERS = [
@@ -81,11 +75,7 @@ const RECENT_ORDERS = [
   { item: '140 Diamonds', game: 'Free Fire', time: '3 jam lalu' },
 ];
 
-
-// ---------- Form akun di halaman top up ----------
-// zone   = game butuh Zone ID (kolom teks)
-// server = game butuh pilihan server (dropdown)
-// Game yang tidak tertulis di sini hanya butuh User ID.
+// --- Form Akun ---
 const ALL_SERVERS = ['Asia', 'America', 'Europe', 'TW, HK, MO'];
 
 const GAME_FORMS = {
@@ -96,19 +86,13 @@ const GAME_FORMS = {
   'honkai-impact-3rd': { server: ALL_SERVERS },
 };
 
-
-// ---------- Nominal top up ----------
-
-// Membuat daftar nominal dari pasangan [jumlah, harga].
-// Contoh: makeDiamondList([[5, 1000]]) -> [{ name: '5 Diamonds', price: 1000 }]
+// --- Nominal Produk ---
 function makeDiamondList(pairs) {
   return pairs.map(function (pair) {
     return { name: pair[0] + ' Diamonds', price: pair[1] };
   });
 }
 
-// Nominal yang ditulis lengkap (ada tag & harga coret) untuk 3 game.
-// Strukturnya: PRODUCTS[slug][nama tab] = daftar item
 const PRODUCTS = {
   'mobile-legends': {
     'Diamonds': [
@@ -139,10 +123,6 @@ const PRODUCTS = {
   },
 };
 
-// Game lain memakai tabel sederhana ini:
-//   tab   = nama tab sekaligus nama aset (kalau 'unit' tidak diisi)
-//   unit  = singkatan yang tampil di nama item (contoh: 'UC', 'VP')
-//   packs = daftar pasangan [jumlah, harga]
 const GAME_PACKS = {
   // MOBA
   'arena-of-valor': { tab: 'Vouchers', packs: [[18, 9300], [36, 18500], [90, 46000], [180, 92000], [450, 230000], [900, 460000], [1800, 920000]] },
@@ -171,22 +151,18 @@ const GAME_PACKS = {
   'minecraft': { tab: 'Minecoins', packs: [[320, 39000], [1020, 119000], [1720, 199000], [3500, 399000]] },
 };
 
-// Mengembalikan daftar nominal sebuah game dalam bentuk { 'Nama Tab': [item, item, ...] }.
 function productsFor(game) {
-  // 1. Game dengan data lengkap (Mobile Legends & Free Fire)
   if (PRODUCTS[game.slug]) {
     return PRODUCTS[game.slug];
   }
 
-  // 2. Game lain: bangun dari tabel GAME_PACKS
   let info = GAME_PACKS[game.slug];
   if (info === undefined) {
-    info = { tab: 'Diamonds', packs: [[1, game.price]] }; // cadangan bila game belum punya tabel
+    info = { tab: 'Diamonds', packs: [[1, game.price]] };
   }
   const unit = info.unit || info.tab;
   const lastIndex = info.packs.length - 1;
 
-  // Posisi paket yang diberi tag "BEST VALUE"
   let bestIndex = Math.min(2, lastIndex - 1);
   if (lastIndex >= 5) {
     bestIndex = 3;
@@ -207,6 +183,7 @@ function productsFor(game) {
   return result;
 }
 
+// --- Metode Pembayaran ---
 const PAYMENTS = [
   { id: 'qris', logo: 'assets/payments/qriss.png', logoFit: 'contain', name: 'QRIS (Semua E-Wallet & M-Banking)', short: 'QRIS', desc: '', fee: 0, badge: 'TERCEPAT' },
   { id: 'gopay', logo: 'assets/payments/gopay.jpg', name: 'GoPay Wallet Direct', short: 'GOPAY', desc: '', fee: 0, wallet: true },
@@ -215,8 +192,6 @@ const PAYMENTS = [
   { id: 'shopeepay', logo: 'assets/payments/spay.jpg', name: 'ShopeePay', short: 'SPAY', desc: '', fee: 0, wallet: true },
 ];
 
-// logoFit: 'cover' (bawaan) untuk ikon aplikasi persegi yang memenuhi kotak,
-// 'contain' untuk logo bertulisan / latar transparan yang harus tampil utuh.
 function paymentLogoHtml(payment) {
   let fitClass = 'object-cover';
   if (payment.logoFit === 'contain') {
@@ -228,45 +203,34 @@ function paymentLogoHtml(payment) {
     + ' onerror="this.replaceWith(this.dataset.fallback)" />';
 }
 
-// Nama acak untuk simulasi "cek nickname"
 const NICKNAMES = ['KancaGamer_ID', 'PixelHunter', 'NovaStriker', 'ArcadeKing', 'LunaBlade', 'CyberRonin', 'MochiSquad', 'BitWarrior'];
 
+// --- Aturan KancaKoin ---
+const COIN_RATE = 500;
+const WELCOME_COINS = 450;
+const REFERRAL_COINS = 100;
+const VOUCHER_DAYS = 30;
 
-// ---------- Aturan KancaKoin (satu-satunya tempat mengubah angka) ----------
-const COIN_RATE = 500;       // 1 KancaKoin untuk setiap Rp 500 total bayar
-const WELCOME_COINS = 450;   // bonus untuk pengunjung baru
-const REFERRAL_COINS = 100;  // bonus klaim kode teman
-const VOUCHER_DAYS = 30;     // masa berlaku voucher hasil tukar koin
-
-// Level dihitung dari TOTAL koin yang pernah didapat (bukan saldo),
-// jadi level tidak turun saat koin ditukar. "bonus" = tambahan koin dari pembelian.
 const LEVELS = [
   { lv: 1, name: 'ROOKIE', min: 0, bonus: 0 },
   { lv: 2, name: 'PLAYER', min: 300, bonus: 0.15 },
   { lv: 3, name: 'LEGEND', min: 1000, bonus: 0.30 },
 ];
 
-// Pilihan voucher yang bisa ditukar dengan koin
 const VOUCHER_TIERS = [
   { cost: 100, amount: 2000, min: 20000, tier: 'TIER 1', note: 'Minimal transaksi Rp 20.000 untuk semua judul game top up di katalog.' },
   { cost: 250, amount: 5500, min: 50000, tier: 'REKOMENDASI', badge: 'POPULER', note: 'Minimal transaksi Rp 50.000 untuk semua kategori top-up.' },
   { cost: 500, amount: 12000, min: 100000, tier: 'HEMAT MAKSIMAL', badge: 'BEST VALUE', note: 'Minimal transaksi Rp 100.000, potongan terbesar per koin.' },
 ];
 
-
-// ---------- Promo ----------
+// --- Promo ---
 const PROMO = { code: 'KANCABONUS', percent: 8, label: 'Bonus Stage' };
 
-// Waktu "sekian hari dari sekarang" (milidetik). Dipakai supaya promo demo
-// selalu terlihat aktif.
 function daysFromNow(days) {
   const oneDay = 24 * 60 * 60 * 1000;
   return Date.now() + days * oneDay;
 }
 
-// kind: 'diskon' (potong harga) | 'cashback' / 'event' (tambah koin)
-// games: daftar slug yang boleh memakai kode. null = semua game.
-// percent + max = potongan persen dengan batas maksimal | bonusCoin = tambahan koin
 const PROMOS = [
   { code: 'KANCABONUS', game: 'mobile-legends', games: null, kind: 'diskon', percent: 8, tag: '-8% FLASH', until: daysFromNow(1), title: 'Diskon Weekly Diamond Pass MLBB', desc: 'Potongan harga langsung untuk langganan mingguan Mobile Legends tanpa batas kuota harian. Kode berlaku untuk semua game.' },
   { code: 'WUWAPOWER', game: 'wuthering-waves', games: ['wuthering-waves'], kind: 'event', bonusCoin: 50, until: daysFromNow(5), title: 'Bonus Koin Event Banner Wuthering Waves', desc: 'Ekstra +50 KancaKoin untuk pembelian Lunite Subscription atau Astrite Pack pilihan.' },
@@ -276,10 +240,6 @@ const PROMOS = [
   { code: 'FFBOOYAH', game: 'free-fire', games: ['free-fire', 'free-fire-max'], kind: 'cashback', bonusCoin: 30, until: daysFromNow(2), title: 'Free Fire Max Elite Pass Cashback', desc: 'Cashback koin untuk upgrade pass akhir pekan secara otomatis.' },
 ];
 
-// Hitung efek sebuah kode promo untuk game & harga tertentu.
-// Hasilnya selalu objek:
-//   { ok: false, reason: 'alasan penolakan' }
-//   { ok: true, promo, discount, bonusCoin }
 function calcPromo(code, slug, price) {
   const promo = PROMOS.find(function (item) {
     return item.code === code;
@@ -292,7 +252,6 @@ function calcPromo(code, slug, price) {
     return { ok: false, reason: 'Promo sudah berakhir.' };
   }
 
-  // Kode khusus game tertentu?
   if (promo.games !== null && !promo.games.includes(slug)) {
     const gameNames = promo.games.map(function (gameSlug) {
       const game = findGame(gameSlug);
@@ -304,7 +263,6 @@ function calcPromo(code, slug, price) {
     return { ok: false, reason: 'Kode hanya berlaku untuk ' + gameNames.join(' / ') + '.' };
   }
 
-  // Potongan harga (hanya untuk promo yang punya "percent")
   let discount = 0;
   if (promo.percent) {
     discount = Math.round((price * promo.percent) / 100);
